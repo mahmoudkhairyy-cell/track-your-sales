@@ -108,7 +108,7 @@ export const KPI_CATALOG = [
   },
   {
     key: "existing_wallets",
-    nameEn: "Excite",
+    nameEn: "Exist",
     emoji: "💳",
     unitAr: "محفظة",
     defaultTarget: 74,
@@ -162,6 +162,7 @@ export const KPI_CATALOG = [
 export const KPI_DISPLAY_NAMES: Record<string, string> = {
   GAs: "Line",
   "New Lines": "Line",
+  Excite: "Exist",
 };
 
 export function displayKpiName(name: string): string {

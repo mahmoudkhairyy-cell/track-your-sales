@@ -645,7 +645,7 @@ function getDashboard(state: State, params: URLSearchParams) {
   for (const entry of monthEntries) {
     achieved[entry.kpiKey] = (achieved[entry.kpiKey] ?? 0) + entry.quantity;
   }
-  // المحافظ الجديدة سقفها 100% من التارجت، والزيادة بتتحسب Excite (بتتبعت كده في التقارير كمان).
+  // المحافظ الجديدة سقفها 100% من التارجت، والزيادة بتتحسب Exist (بتتبعت كده في التقارير كمان).
   const walletTarget = bundle.kpis.find((kpi) => kpi.kpiKey === "new_orange_cash")?.target ?? 0;
   const effectiveEntries = spillWalletEntries(monthEntries, walletTarget);
   const spilled = spillNewWalletExcess(achieved as AchievedMap, walletTarget);

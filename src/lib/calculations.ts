@@ -17,7 +17,7 @@ export type AchievedMap = Partial<Record<KpiKey, number>>;
 
 /**
  * سقف المحافظ الجديدة: إنجازها بيقف عند 100% من التارجت، وأي زيادة فوق التارجت
- * بتتحول 1 لـ 1 لإنجاز Excite (existing_wallets). لو تارجت المحافظ صفر/مش متحدد مفيش سقف ولا تحويل.
+ * بتتحول 1 لـ 1 لإنجاز Exist (existing_wallets). لو تارجت المحافظ صفر/مش متحدد مفيش سقف ولا تحويل.
  */
 export function spillNewWalletExcess(achieved: AchievedMap, walletTarget: number): AchievedMap {
   const wallets = achieved.new_orange_cash ?? 0;
@@ -32,7 +32,7 @@ export function spillNewWalletExcess(achieved: AchievedMap, walletTarget: number
 
 /**
  * نفس سقف المحافظ بس على مستوى الإدخالات (للرسم الصغير وقايمة النهارده): بنمشي بالترتيب الزمني،
- * وكل وحدة New بعد ما التارجت يتقفل بتتحول لإدخال Excite في نفس اليوم.
+ * وكل وحدة New بعد ما التارجت يتقفل بتتحول لإدخال Exist في نفس اليوم.
  * الإجمالي هنا دايمًا يساوي spillNewWalletExcess.
  */
 export function spillWalletEntries<T extends { kpiKey: string; quantity: number; entryDate: string; createdAt?: string }>(
