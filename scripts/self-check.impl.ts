@@ -519,7 +519,7 @@ check("اسم Line للعرض وGAs ثابت في تقارير المدير", ()
   assert.equal(KPI_REPORT_NAMES.new_lines, "GAs");
 });
 
-check("المحافظ الجديدة سقفها 100% والزيادة تتحول Excite 1 لـ 1", () => {
+check("المحافظ الجديدة سقفها 100% والزيادة تتحول Exist 1 لـ 1", () => {
   const r = spillNewWalletExcess({ new_orange_cash: 170, existing_wallets: 20, new_lines: 5 }, 158);
   assert.equal(r.new_orange_cash, 158);
   assert.equal(r.existing_wallets, 32);

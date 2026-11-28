@@ -84,7 +84,7 @@ const FRANCO: Record<string, string> = {
 const KPI_ALIASES: [string, string[]][] = [
   ["new_lines", ["gas", "جاس", "جي ايه", "خطوط جديده", "خط جديد", "لاينز", "لاين", "new lines", "lines"]],
   ["new_orange_cash", ["محافظ كاش", "محافظ جديده", "محافظ", "محفظه", "وولتس", "wallets", "wallet", "اورنچ كاش", "اورنج كاش", "كاش"]],
-  ["existing_wallets", ["excite", "اكسايت", "اكسيت", "إكسايت", "محافظ قديمه", "محافظ موجوده", "existing"]],
+  ["existing_wallets", ["exist", "excite", "اكسايت", "اكسيت", "إكسايت", "محافظ قديمه", "محافظ موجوده", "existing"]],
   ["points", ["نقاط", "نقطه", "points", "بريمير", "premier"]],
   ["postpaid_lines", ["بوستبيد", "بوست بيد", "بوس بيد", "postpaid", "فواتير", "خط فاتوره", "خطوط فاتوره"]],
   ["dsl", ["adsl", "dsl", "راوتر", "نت ارضي", "انترنت منزلي", "هوم"]],
@@ -145,7 +145,7 @@ function simulate(data: WhatIfDashboard, kpiKey: string, add: number) {
   let rows = data.kpis.map((row) =>
     row.kpiKey === kpiKey ? { ...row, achieved: row.achieved + add } : row,
   );
-  // المحافظ الجديدة سقفها 100%، والزيادة بتروح Excite.
+  // المحافظ الجديدة سقفها 100%، والزيادة بتروح Exist.
   const w = rows.find((row) => row.kpiKey === "new_orange_cash");
   if (w && w.target > 0 && w.achieved > w.target) {
     const excess = w.achieved - w.target;

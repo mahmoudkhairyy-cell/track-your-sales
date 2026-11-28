@@ -87,8 +87,8 @@ const LEGACY_KPI_NAMES: Record<string, string> = {
   "New Lines": "GAs",
   "Postpaid Lines": "Postpaid",
   DSL: "Home ADSL",
-  Exist: "Excite",
-  "Existing OC Wallets": "Excite",
+  Excite: "Exist",
+  "Existing OC Wallets": "Exist",
   Quality: "KYC & Compliance",
 };
 

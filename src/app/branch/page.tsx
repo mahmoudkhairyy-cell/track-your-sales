@@ -164,7 +164,7 @@ export default function BranchManagerPage() {
     const definitions = [
       { key: "new_lines", label: "Line", weight: MANAGER_KPI_WEIGHTS.new_lines },
       { key: "points", label: "Points", weight: MANAGER_KPI_WEIGHTS.points },
-      { key: "existing_wallets", label: "Excite", weight: MANAGER_KPI_WEIGHTS.existing_wallets },
+      { key: "existing_wallets", label: "Exist", weight: MANAGER_KPI_WEIGHTS.existing_wallets },
       { key: "postpaid_lines", label: "Postpaid", weight: MANAGER_KPI_WEIGHTS.postpaid_lines },
       { key: "dsl", label: "Home ADSL", weight: MANAGER_KPI_WEIGHTS.dsl },
     ];
