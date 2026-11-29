@@ -1013,6 +1013,12 @@ export default function WikiPage() {
       {section === "tahweesha" ? (
         <div className="space-y-3">
           <Back onClick={() => setSection("hub")} title="تحويشة" />
+          <article className="orn-rich-card rounded-[24px] border border-white bg-white p-4 shadow-sm">
+            <h2 className="mb-1 text-lg font-black tracking-tight text-[var(--color-primary-700)]">تحويشة:</h2>
+            <p className="text-sm leading-7">
+              برنامج <span className="font-black text-[var(--color-primary-700)]">مكافئات</span> لعملات الكارت <span className="font-black text-[var(--color-primary-700)]">مع كل معاملة</span> على الخط وصلاحيتها 3 شهور من تاريخ الإضافة وتستبدلها من خلال تطبيق <span className="font-black text-[var(--color-primary-700)]">Max it</span>
+            </p>
+          </article>
           <article className="orn-rich-card overflow-hidden rounded-[24px] border border-white bg-white p-4 shadow-sm">
             <PlanBand title="تحويشة" big="7 طرق" />
             <h2 className="mb-2 text-lg font-black tracking-tight">طرق الحصول على تحويشة</h2>
@@ -1024,6 +1030,41 @@ export default function WikiPage() {
                 </li>
               ))}
             </ol>
+          </article>
+          <article className="orn-rich-card rounded-[24px] border border-white bg-white p-4 shadow-sm">
+            <h2 className="mb-2 text-lg font-black tracking-tight">التحويشة بكام؟</h2>
+            <p className="rounded-2xl bg-[var(--color-primary-50)] px-3 py-2 text-center text-sm font-black text-[#b84700]">1 جنيه = واحد تحويشة لحد 3 تحويشة</p>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <div className="rounded-2xl border border-[var(--color-border)] p-3 text-center">
+                <p className="text-sm font-black">فري ماكس 80</p>
+                <p className="mt-1 text-sm font-black text-[var(--color-primary-700)]">= 240 تحويشة</p>
+              </div>
+              <div className="rounded-2xl border border-[var(--color-border)] p-3 text-center">
+                <p className="text-sm font-black">كارت الكبير 44</p>
+                <p className="mt-1 text-sm font-black text-[var(--color-primary-700)]">= 132 تحويشة</p>
+              </div>
+            </div>
+          </article>
+          <article className="orn-rich-card rounded-[24px] border border-white bg-white p-4 shadow-sm">
+            <h2 className="mb-2 text-lg font-black tracking-tight">الهدايا</h2>
+            <p className="text-sm font-black text-[var(--color-primary-700)]">Telco</p>
+            <ul className="mb-3 mt-1 space-y-1 text-sm font-bold leading-7">
+              <li>• ميجابايت</li>
+              <li>• دقائق لكل الشبكات</li>
+              <li>• وحدات</li>
+            </ul>
+            <p className="-mt-2 mb-3 text-[11px] text-[var(--color-text-secondary)]">*صلاحية يوم</p>
+            <p className="text-sm font-black text-[var(--color-primary-700)]">Non-Telco</p>
+            <ul className="mt-1 space-y-1 text-sm font-bold leading-7">
+              <li>• كاش باك على المحفظة لحد <span className="text-[var(--color-primary-700)]">500</span> جنيه</li>
+              <li>• استبدال نقاط تحويشة بقسيمة شراء من Amazon</li>
+            </ul>
+          </article>
+          <article className="orn-rich-card rounded-[24px] bg-gradient-to-br from-[var(--color-primary-500)] to-[var(--color-primary-600)] p-4 text-center text-white shadow-sm">
+            <p className="text-base font-black">اشحن وادخل على تحويشة</p>
+            <p className="mt-2 text-sm font-bold">واستبدل العملات بهدايا</p>
+            <p className="mt-2 text-sm font-bold">من خلال</p>
+            <p className="mt-1 text-xl font-black">Max it</p>
           </article>
         </div>
       ) : null}
