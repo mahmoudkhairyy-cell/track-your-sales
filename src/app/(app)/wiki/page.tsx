@@ -24,7 +24,7 @@ import { BookIcon, CallIcon, CardIcon, CheckIcon, PhoneIcon, StarIcon, WalletIco
 import { matchesQuery } from "@/lib/search";
 
 type Article = { id: string; title: string; content: string; updatedAt: string };
-type SectionId = "hub" | "capsule" | "sr" | "premier" | "freemax" | "go" | "educational" | "hunts" | "home" | "dsl" | "docs" | "emails" | "notes";
+type SectionId = "hub" | "tahweesha" | "capsule" | "sr" | "premier" | "freemax" | "go" | "educational" | "hunts" | "home" | "dsl" | "docs" | "emails" | "notes";
 
 const CAPSULE: { title: string; body: string }[] = [
   { title: "Qmatic & Facade", body: "الياقطة منورة + ضبط التاريخ والوقت والشاشة" },
@@ -55,6 +55,7 @@ const CAPSULE: { title: string; body: string }[] = [
 const HUB: { id: SectionId; title: string; desc: string; count: string; icon: ReactNode }[] = [
   { id: "sr", title: "مرجع الـ SR", desc: "أكواد Service Request", count: "أكواد SR", icon: <BookIcon className="text-[var(--color-primary-700)]" /> },
   { id: "freemax", title: "FREEmax", desc: "باقات فري ماكس والأسعار", count: "باقات وأسعار", icon: <StarIcon className="text-[var(--color-primary-700)]" /> },
+  { id: "tahweesha", title: "تحويشة", desc: "طرق الحصول على تحويشة", count: "7 طرق", icon: <WalletIcon className="text-[var(--color-primary-700)]" /> },
   { id: "go", title: "Go", desc: "باقات Go Monthly و Extra", count: "باقات شهرية", icon: <PhoneIcon className="text-[var(--color-primary-700)]" /> },
   { id: "educational", title: "Educational GO", desc: "المواقع المشمولة وتفعيل الباقة", count: "مواقع + Siebel و Wincash", icon: <PhoneIcon className="text-[var(--color-primary-700)]" /> },
   { id: "premier", title: "Premier", desc: "Premier و Super Max", count: "باقات بوست بايد", icon: <StarIcon className="text-[var(--color-primary-700)]" /> },
@@ -65,6 +66,16 @@ const HUB: { id: SectionId; title: string; desc: string; count: string; icon: Re
   { id: "notes", title: "ملاحظاتي", desc: "مرجع شخصي بتضيفه بنفسك", count: "", icon: <CheckIcon className="text-[var(--color-primary-700)]" /> },
   { id: "docs", title: "أهم المستندات", desc: "نماذج ومستندات", count: "نماذج ومستندات", icon: <CardIcon className="text-[var(--color-primary-700)]" /> },
   { id: "emails", title: "E-Mails", desc: "إيميلات للتواصل", count: "جهات التواصل", icon: <WalletIcon className="text-[var(--color-primary-700)]" /> },
+];
+
+const TAHWEESHA_WAYS = [
+  "تجديد باقات فري ماكس",
+  "شحن كارت الكبير من 26 من Orange Cash فقط",
+  "الاشتراك في باقات GO",
+  "باقات فري ماكس الإضافية",
+  "فتح محفظة أورنچ كاش",
+  "إيداع وتحويل على أورنچ كاش",
+  "التحويل لباقات فرى ماكس",
 ];
 
 function copyText(value: string, toast: { push: (t: "success" | "error" | "info", m: string) => void }, ok: string) {
@@ -92,7 +103,7 @@ const NavCtx = createContext<{ section: SectionId; go: (s: SectionId) => void } 
 
 const HUB_GROUPS: { title: string; ids: SectionId[] }[] = [
   { title: "أساسيات الشيفت", ids: ["sr", "capsule", "hunts"] },
-  { title: "الباقات والأسعار", ids: ["freemax", "go", "educational", "premier", "home", "dsl"] },
+  { title: "الباقات والأسعار", ids: ["freemax", "tahweesha", "go", "educational", "premier", "home", "dsl"] },
   { title: "مستندات وأدوات", ids: ["docs", "emails", "notes"] },
 ];
 
@@ -289,7 +300,7 @@ export default function WikiPage() {
   const toast = useToast();
   const searchParams = useSearchParams();
   const sectionParam = searchParams.get("section") as SectionId | null;
-  const validSections: SectionId[] = ["hub", "capsule", "sr", "premier", "freemax", "go", "educational", "hunts", "home", "dsl", "docs", "emails", "notes"];
+  const validSections: SectionId[] = ["hub", "tahweesha", "capsule", "sr", "premier", "freemax", "go", "educational", "hunts", "home", "dsl", "docs", "emails", "notes"];
   const initialSection = sectionParam && validSections.includes(sectionParam) ? sectionParam : "hub";
   const [section, setSection] = useHistoryView<SectionId>("hub", initialSection);
   const [query, setQuery] = useState(() => searchParams.get("q") ?? "");
@@ -334,7 +345,7 @@ export default function WikiPage() {
   }, [section, query]);
 
   const q = query.trim();
-  const needsWikiData = (section !== "hub" && section !== "notes" && section !== "capsule") || Boolean(q);
+  const needsWikiData = (section !== "hub" && section !== "notes" && section !== "capsule" && section !== "tahweesha") || Boolean(q);
 
   useEffect(() => {
     if (!needsWikiData || wikiData) return;
@@ -996,6 +1007,24 @@ export default function WikiPage() {
               </div>
             </article>
           ))}
+        </div>
+      ) : null}
+
+      {section === "tahweesha" ? (
+        <div className="space-y-3">
+          <Back onClick={() => setSection("hub")} title="تحويشة" />
+          <article className="orn-rich-card overflow-hidden rounded-[24px] border border-white bg-white p-4 shadow-sm">
+            <PlanBand title="تحويشة" big="7 طرق" />
+            <h2 className="mb-2 text-lg font-black tracking-tight">طرق الحصول على تحويشة</h2>
+            <ol className="divide-y divide-[var(--color-border)] text-sm">
+              {TAHWEESHA_WAYS.map((way, i) => (
+                <li key={way} className="flex items-start gap-3 py-2.5">
+                  <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary-50)] text-xs font-black tabular-nums text-[var(--color-primary-700)]">{i + 1}</span>
+                  <span className="font-bold leading-7">{way}</span>
+                </li>
+              ))}
+            </ol>
+          </article>
         </div>
       ) : null}
 
