@@ -318,7 +318,7 @@ function specialAnswer(kb: string, q: string): string | null {
 // الأسطر بتتقرا من القاعدة، فأي تحديث في القاعدة بيظهر لوحده.
 const FACT_RULES: { re: RegExp; anchor: string; note?: string }[] = [
   { re: /(اقل|تحت|ناقص) من 80|80 ?%|بدون صرف|حد ادني للصرف|الحد الادني للصرف/, anchor: "تحقيق إجمالي أقل من 80%" },
-  { re: /(كل )?نقطه بكام|(النقطه|نقطه) (واحده )?(بكام|تساوي)|جنيه بنقطه/, anchor: "10 جنيه = نقطة واحدة" },
+  { re: /(كل )?نقطه بكام|(النقطه|نقطه) (واحده )?(بكام|تساوي)|جنيه بنقطه|(كام|بكام).*جنيه.*(النقطه|نقطه)|(النقطه|نقطه).*(بكام جنيه|بجنيه)/, anchor: "10 جنيه = نقطة واحدة" },
   { re: /(3g|تري جي).*(4g|فور جي)|تغيير (الشريحه|شريحه)/, anchor: "تغيير شريحة 3G إلى 4G" },
   { re: /(فري ?ماكس|freemax) (40|اربعين).*(اقل|وقل)|(40 جنيه|اربعين).*(وقل|واقل|ينفع)/, anchor: "فري ماكس 40 جنيه وأقل" },
   { re: /csat|رضا العملاء/, anchor: "**CSAT:**" },
@@ -523,7 +523,7 @@ const SR_TERMS: [RegExp, string[]][] = [
   [/باقه|نظام/, ["tariff"]],
   [/ضريبه|ضرايب/, ["vat", "taxes"]],
   [/تقسيط|اقساط/, ["installment"]],
-  [/شكوي|شكوى|شكوه/, ["complaint"]],
+  [/شكوي|شكوى|شكوه/, ["complaint", "dispute"]],
   [/فاكس/, ["fax"]],
   [/بريد صوتي/, ["voice", "mail"]],
   [/كول تون|نغمه/, ["call", "tone"]],
@@ -588,6 +588,83 @@ function srLookup(kb: string, q: string): string | null {
   return [`SR ${code}`, `${top.type} — ${top.region}${detail ? ": " + detail : ""}`, top.section].join("\n");
 }
 
+// قسم 15 (مصفوفة الشكاوى): لكل نوع شكوى أكواد SR والفريق والرد الجاهز. القواعد دي بتحدد نوع الشكوى من كلام
+// الموظف، والإجابة نفسها بتتقرا من صف المصفوفة في القاعدة (مش مكتوبة هنا). لو الصف مش موجود = null والموديل يجاوب.
+const MATRIX_RULES: { all: RegExp[]; anchor: string; not?: RegExp }[] = [
+  {
+    all: [/(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي|مشكله|اعتراض)/, /(الشبكه|شبكه|تغطيه|انقطاع|سيجنال|no signal)/],
+    anchor: "Bad Quality indoor",
+    not: /(البيت|المنزل|راوتر|router|واي ?فاي|wifi|dsl|adsl|نت ارضي|انترنت ارضي|هوم)/,
+  },
+  {
+    all: [/(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي)/, /(تجوال|roaming)/],
+    anchor: "Roaming complaints",
+    not: /(رسوم|خصم|فاتور|charges|اتحاسب|متحاسب|اعتراض)/,
+  },
+  { all: [/(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي)/, /(ايفون|iphone)/], anchor: "iPhone complaints" },
+  {
+    all: [/(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي)/, /(فاتوره.*(الكتروني|اليكتروني)|ايبيل|e-bill|e bill)/],
+    anchor: "E-bill complaint",
+  },
+  { all: [/(فويس ميل|بريد صوتي|voicemail|voice mail)/], anchor: "Reset voice mail password" },
+  {
+    all: [/(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي)/, /(فرع|موظف|كاشير|نقطه بيع|(^| )pos( |$))/],
+    anchor: "Attitude problems from POS",
+    not: /(^| )110( |$)/,
+  },
+  {
+    all: [/(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي)/, /(^| )110( |$)/],
+    anchor: "110 Complaint",
+    not: /(فرع|موظف|كاشير|نقطه بيع)/,
+  },
+  {
+    all: [
+      /(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي)/,
+      /(داتا|انترنت|gprs)/,
+      /(مش شغال|مش بيفتح|بطيء|بطيئه|واقف|فاصل|مقطوع|مش بيدخل)/,
+    ],
+    anchor: "30403 Cannot Access Website",
+  },
+  {
+    all: [/(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي)/, /(داتا|انترنت|gprs)/, /(خصم|رسوم|اتحاسب|متحاسب)/],
+    anchor: "30404 Charges Dispute",
+  },
+  {
+    all: [
+      /(مش قادر|مش عارف|مش بيعرف|مش بيقدر|بيفشل)/,
+      /(مكالمه|يتصل|مكالمات)/,
+      /(دولي|دوليه|international)/,
+    ],
+    anchor: "Cannot make international calls",
+  },
+  {
+    all: [/(مش قادر|مش بيعرف|مش بيقدر|مش بتوصل|مش بتتبعت)/, /(رسايل|رسائل|sms)/],
+    anchor: "Cannot send local /Int.SMS",
+  },
+  { all: [/(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي)/, /(ivr|الرد الصوتي|الرساله الصوتيه)/], anchor: "IVR Problem" },
+];
+
+function matrixAnswer(kb: string, q: string): string | null {
+  const { tables } = parseKB(kb);
+  const t = tables.find((x) => x.header[0] === "القسم (Subject)");
+  if (!t) return null;
+  for (const rule of MATRIX_RULES) {
+    if (!rule.all.every((re) => re.test(q))) continue;
+    if (rule.not && rule.not.test(q)) continue;
+    const row = t.rows.find((r) => (r[1] ?? "").includes(rule.anchor) || (r[2] ?? "").includes(rule.anchor));
+    if (!row) return null; // القاعدة اتغيرت، نسيبها للموديل
+    const codes = clean(row[2] ?? "");
+    if (!/\d{4,5}/.test(codes)) return null;
+    const out = [`شكوى ${clean(row[0])} — ${clean(row[1]).slice(0, 130)}`, `أكواد SR: ${codes}`];
+    if (row[4]) out.push(`الفريق المسؤول: ${clean(row[4])}${row[3] ? " | المنتج: " + clean(row[3]) : ""}`);
+    const reply = clean(row[5] ?? "");
+    if (reply && reply.length <= 200) out.push(`الرد الجاهز: ${reply}`);
+    out.push("قسم 15. مصفوفة الشكاوى (Inbox Guide)");
+    return out.join("\n");
+  }
+  return null;
+}
+
 export type LocalHit = { answer: string; kind: string };
 
 export function localAnswer(kb: string, question: string): LocalHit | null {
@@ -611,6 +688,7 @@ export function localAnswer(kb: string, question: string): LocalHit | null {
     ["fact", factRuleAnswer],
     ["code", codeLookup],
     ["sr-lookup", srLookup],
+    ["matrix", matrixAnswer],
     ["freemax", freemaxAnswer],
     ["premier", premierAnswer],
     ["tahweesha", tahweeshaAnswer],
