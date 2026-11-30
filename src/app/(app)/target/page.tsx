@@ -126,8 +126,9 @@ export default function TargetPage() {
     event.preventDefault();
     setError("");
     if (!saved && !holidaysConfirmed) {
-      const message = "لازم تأكد إجازاتك الأول (أو إنه مفيش إجازات) قبل ما تحفظ";
+      const message = "لازم تأكد إجازاتك الأول (أو إنه مفيش إجازات) قبل ما تحفظ. علّم على المربع فوق.";
       setError(message);
+      document.getElementById("holidays-confirm")?.scrollIntoView({ behavior: "smooth", block: "center" });
       toast.push("error", message);
       return;
     }
@@ -196,9 +197,9 @@ export default function TargetPage() {
       ) : null}
 
       {!saved ? (
-        <section className="orn-rich-card rounded-[24px] border-2 border-[var(--color-primary-700)] bg-[var(--color-primary-50)] p-4 text-[var(--color-primary-700)]">
+        <section id="holidays-confirm" className="orn-rich-card rounded-[24px] border-2 border-[var(--color-primary-700)] bg-[var(--color-primary-50)] p-4 text-[var(--color-primary-700)]">
           <p className="text-sm font-black">📅 الخطوة الأولى: اختار إجازاتك لهذا الشهر</p>
-          <p className="mt-1 text-xs leading-6">اضغط على الأيام اللي هتاخد فيها إجازة في التقويم تحت. لو مش هتاخد إجازة، فعّل التأكيد بس.</p>
+          <p className="mt-1 text-xs leading-6">اضغط على الأيام اللي هتاخد فيها إجازة في التقويم تحت. لو مش هتاخد إجازة، فعّل التأكيد بس.{holidays.length > 0 ? " الأيام المعلّمة اتنقلت تلقائي من الشهر اللي فات حسب أيام الأسبوع، فشيل أو زوّد اللي يظبط معاك." : ""}</p>
           <label className="mt-3 flex items-center gap-2 text-sm font-extrabold">
             <input type="checkbox" checked={holidaysConfirmed} onChange={(e) => setHolidaysConfirmed(e.target.checked)} className="h-5 w-5 accent-[var(--color-primary-700)]" />
             {holidays.length > 0 ? `أكدت إن عندي ${holidays.length} إجازة` : "مفيش عندي إجازات الشهر ده"}
@@ -260,13 +261,14 @@ export default function TargetPage() {
                 type="button"
                 aria-pressed={isHoliday}
                 aria-label={`${date}${isHoliday ? " — إجازة" : ""}`}
-                onClick={() =>
+                onClick={() => {
+                  setHolidaysConfirmed(true);
                   setHolidays((current) =>
                     current.some((item) => item.date === date)
                       ? current.filter((row) => row.date !== date)
                       : [...current, { date, note: null }].sort((a, b) => a.date.localeCompare(b.date)),
-                  )
-                }
+                  );
+                }}
                 className={`flex aspect-square items-center justify-center rounded-xl text-sm font-extrabold transition duration-200 hover:scale-[1.04] active:scale-95 ${
                   isHoliday ? "bg-gradient-to-br from-[var(--color-primary-600)] to-[var(--color-primary-500)] text-white shadow-sm" : "border border-[#f3e6dc] bg-[#fff8f1] text-[var(--color-text-primary)]"
                 }`}
@@ -350,7 +352,7 @@ export default function TargetPage() {
       </section>
 
       <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 rounded-[24px] border border-white bg-[var(--color-surface-cream)]/95 p-2 shadow-[0_12px_30px_rgba(100,55,25,0.12)] backdrop-blur-xl lg:bottom-4">
-      <PrimaryButton type="submit" disabled={saving || (saved && !dirty) || (!saved && !holidaysConfirmed)}>
+      <PrimaryButton type="submit" disabled={saving || (saved && !dirty)}>
         {saving ? "⏳ بنحفظ على السيرفر..." : "💾 احفظ إعدادات الشهر"}
       </PrimaryButton>
       </div>
