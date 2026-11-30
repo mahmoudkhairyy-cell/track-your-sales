@@ -105,7 +105,12 @@ export function OPTIONS(request: NextRequest) {
 }
 
 // عدّاد بسيط في الذاكرة (من آخر cold start): كام سؤال اتجاب محليًا من غير Gemini وكام راح للموديل.
-const stats = { local: 0, cache: 0, model: 0, since: new Date().toISOString() };
+const stats = { local: 0, cache: 0, model: 0, kinds: {} as Record<string, number>, since: new Date().toISOString() };
+
+function countLocal(kind: string) {
+  stats.local++;
+  stats.kinds[kind] = (stats.kinds[kind] ?? 0) + 1;
+}
 
 export function GET(request: NextRequest) {
   return NextResponse.json(
@@ -152,12 +157,12 @@ export async function POST(request: NextRequest) {
     const knowledgeBase = await getKnowledgeBase();
     const direct = directAnswer(knowledgeBase, question) ?? freemaxPriceAnswer(knowledgeBase, question) ?? dslPriceAnswer(knowledgeBase, question);
     if (direct) {
-      stats.local++;
+      countLocal("direct");
       return NextResponse.json({ answer: direct }, { headers });
     }
     const local = localAnswer(knowledgeBase, question);
     if (local) {
-      stats.local++;
+      countLocal(local.kind);
       console.log(`assistant local answer: ${local.kind}`);
       return NextResponse.json({ answer: local.answer }, { headers });
     }
