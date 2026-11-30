@@ -24,7 +24,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install Playwright test runner and browser
         run: |
-          npm i --no-save --no-audit --no-fund @playwright/test@1.49.1
+          npm i --no-save --no-audit --no-fund @playwright/test@1.51.1
           npx playwright install --with-deps chromium
       - name: Build static employee app
         run: npm run build
