@@ -48,11 +48,11 @@ test.describe("F02-F07 after registration", () => {
   });
 
   const tabs: { name: string; url: RegExp; flow: string }[] = [
-    { name: "التارجت", url: /\/target\/?$/, flow: "F02" },
-    { name: "تسجيل", url: /\/log\/?$/, flow: "F03" },
-    { name: "المرجع", url: /\/wiki\/?$/, flow: "F05" },
-    { name: "المزيد", url: /\/more\/?$/, flow: "F07" },
-    { name: "الرئيسية", url: /\/home\/?$/, flow: "F04" },
+    { name: "التارجت", url: /\/target\/?(\?.*)?$/, flow: "F02" },
+    { name: "تسجيل", url: /\/log\/?(\?.*)?$/, flow: "F03" },
+    { name: "المرجع", url: /\/wiki\/?(\?.*)?$/, flow: "F05" },
+    { name: "المزيد", url: /\/more\/?(\?.*)?$/, flow: "F07" },
+    { name: "الرئيسية", url: /\/home\/?(\?.*)?$/, flow: "F04" },
   ];
 
   for (const tab of tabs) {
