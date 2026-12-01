@@ -150,10 +150,10 @@ function freemaxAnswer(kb: string, q: string): string | null {
 }
 
 const PREMIER_TIERS: [RegExp, string][] = [
-  [/(^| )(lite|لايت)( |$)/, "Premier Lite"],
-  [/(^| )(plus|بلس)( |$)/, "Premier Plus"],
-  [/(^| )(select|سيلكت)( |$)/, "Premier Select"],
-  [/(^| )(ultra|الترا)( |$)/, "Premier Ultra"],
+  [/(^| )و?(lite|لايت)( |$)/, "Premier Lite"],
+  [/(^| )و?(plus|بلس)( |$)/, "Premier Plus"],
+  [/(^| )و?(select|سيلكت)( |$)/, "Premier Select"],
+  [/(^| )و?(ultra|الترا)( |$)/, "Premier Ultra"],
   [/(^| )(platinum|بلاتينيوم|بلاتنيوم|بلاتينم)( |$)/, "Premier Platinum"],
 ];
 const PREMIER_ATTRS: [RegExp, string[]][] = [
@@ -190,6 +190,8 @@ function premierAnswer(kb: string, q: string): string | null {
       break;
     }
   }
+  // مقارنة لازم تطلع بمستويين على الأقل، غير كده الموديل يجاوب (منع إجابة ناقصة)
+  if (/الفرق|قارن|مقارنه|(^| )vs( |$)| ولا /.test(q) && tiersFound.length < 2) return null;
   const tiers = tiersFound.length ? tiersFound : [];
   // «بريمير» لوحدها من غير مستوى ولا خاصية = سؤال عام، نسيبه للموديل
   if (tiers.length === 0 && attrs.length === 0) return null;
@@ -721,7 +723,7 @@ export function localAnswer(kb: string, question: string): LocalHit | null {
   if (!q) return null;
   const rawHasPhone = /\b01\d{9}\b|\b\d{14}\b/.test(question.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)));
   if (rawHasPhone) return null; // الموديل بيتعامل مع تنبيه البيانات الشخصية
-  if (OUT_OF_SCOPE.test(q) && !/اورنج|اورنج|اورنج|orange|خط|باقه|كاش|dsl|كود|sr/.test(q)) {
+  if (OUT_OF_SCOPE.test(q) && !/اورنج|اورنج|اورنج|orange|خط|باقه|كاش|dsl|كود|sr|تارجت|target|حافز|مبيعات|عموله/.test(q)) {
     return { answer: "ده خارج نطاق المساعد", kind: "scope" };
   }
   // USSD مش موجود في القاعدة
