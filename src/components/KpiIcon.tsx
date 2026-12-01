@@ -19,7 +19,7 @@ const PATHS: Record<string, string> = {
 export function KpiIcon({ kpiKey, className = "h-5 w-5" }: { kpiKey: string; className?: string }) {
   return (
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
-      <path d={PATHS[kpiKey] ?? "M12 12h.01"} />
+      <path d={PATHS[kpiKey] ?? "M12 12h.01"} pathLength={1} />
     </svg>
   );
 }
