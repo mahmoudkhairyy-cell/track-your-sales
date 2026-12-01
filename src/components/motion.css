@@ -1,0 +1,11 @@
+/* حركة فقط. مفيش أي تغيير في الشكل أو الألوان أو الأماكن. */
+.tys-glow-once .orn-diamond-fill{animation:tysGlow 1.4s ease-in-out 2}
+@keyframes tysGlow{0%,100%{filter:drop-shadow(0 0 0 rgba(255,121,0,0))}50%{filter:drop-shadow(0 0 7px rgba(255,121,0,.55))}}
+.tys-burst{position:absolute;inset:0;pointer-events:none;z-index:3}
+.tys-burst span{position:absolute;left:50%;top:50%;width:6px;height:6px;border-radius:50%;opacity:0;animation:tysSpark .9s ease-out forwards}
+@keyframes tysSpark{0%{transform:translate(-50%,-50%) scale(.35);opacity:1}70%{opacity:1}100%{transform:translate(calc(-50% + var(--tx)),calc(-50% + var(--ty))) scale(1);opacity:0}}
+.orn-kpi,.orn-daily-tile{transition:transform .18s ease}
+.orn-kpi:active,.orn-daily-tile:active{transform:scale(.985)}
+.tys-rise{animation:tysRise .55s ease both}
+@keyframes tysRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.tys-glow-once .orn-diamond-fill,.tys-burst span,.tys-rise{animation:none!important}.orn-kpi,.orn-daily-tile{transition:none}}
