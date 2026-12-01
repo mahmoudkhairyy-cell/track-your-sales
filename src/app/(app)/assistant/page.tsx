@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useEffect, useRef, useState } from "react";
+import { TypingDots } from "@/components/motion";
 import { Banner, EmptyState, PrimaryButton, inputClass } from "@/components/ui";
 import { AssistantError, askAssistant } from "@/lib/assistant";
 import { WIZARD_FLOWS, WizardFlowId, WizardState, advanceWizard, detectWizardIntent, startWizard } from "@/lib/wizard";
@@ -207,12 +208,13 @@ export default function AssistantPage() {
               text="مثال: عميل محتار بين باقتين، عايز تعرف سعر راوتر، أو شرط من شروط عرض."
             />
             <div className="flex flex-wrap gap-2">
-              {SUGGESTIONS.map((suggestion) => (
+              {SUGGESTIONS.map((suggestion, si) => (
                 <button
                   key={suggestion}
+                  style={{ animationDelay: `${si * 60}ms` }}
                   type="button"
                   onClick={() => void send(suggestion)}
-                  className="rounded-full border border-section-3 bg-white px-3 py-2 text-xs font-extrabold text-brand-ink-soft shadow-section-xs transition hover:bg-brand-surface"
+                  className="tys-pop rounded-full border border-section-3 bg-white px-3 py-2 text-xs font-extrabold text-brand-ink-soft shadow-section-xs transition hover:bg-brand-surface"
                 >
                   {suggestion}
                 </button>
@@ -228,7 +230,7 @@ export default function AssistantPage() {
               // الاختيارات بتتحول لأزرار قابلة للضغط بتبعت الاختيار على طول.
               const narrowing = isLastAssistant ? splitNarrowingOptions(message.text) : null;
               return (
-                <li key={message.id} className={`flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
+                <li key={message.id} className={`tys-bubble flex ${message.role === "user" ? "justify-end" : "justify-start"}`}>
                   <div className="max-w-[85%] space-y-2">
                     <div
                       className={
@@ -245,12 +247,13 @@ export default function AssistantPage() {
                     </div>
                     {narrowing && narrowing.options.length > 0 ? (
                       <div className="flex flex-wrap gap-2">
-                        {narrowing.options.map((option) => (
+                        {narrowing.options.map((option, oi) => (
                           <button
                             key={option}
+                            style={{ animationDelay: `${oi * 60}ms` }}
                             type="button"
                             onClick={() => void send(option)}
-                            className="rounded-full border border-section-3 bg-white px-3 py-2 text-xs font-extrabold text-brand-ink-soft shadow-section-xs transition hover:bg-brand-surface"
+                            className="tys-pop rounded-full border border-section-3 bg-white px-3 py-2 text-xs font-extrabold text-brand-ink-soft shadow-section-xs transition hover:bg-brand-surface"
                           >
                             {option}
                           </button>
@@ -262,9 +265,9 @@ export default function AssistantPage() {
               );
             })}
             {pending ? (
-              <li className="flex justify-start">
+              <li className="tys-bubble flex justify-start">
                 <div className="rounded-3xl rounded-tr-md border border-section-3 bg-white px-4 py-3 text-sm font-bold text-ink-2 shadow-section-xs">
-                  ⏳ بفكر…
+                  ⏳ بفكر…<TypingDots />
                 </div>
               </li>
             ) : null}
