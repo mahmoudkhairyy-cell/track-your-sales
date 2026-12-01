@@ -36,3 +36,29 @@
 .orn-month-ring>svg{animation:tysPulseRing 3.4s ease-in-out infinite}
 .orn-kpi-icon svg path{animation:tysDraw .9s ease-out .2s backwards}
 @media (prefers-reduced-motion:reduce){.orn-month-ring>svg,.orn-month-center strong,.orn-commission strong,.orn-kpi-icon svg path{animation:none!important}}
+
+/* --- دفعة تالتة: توست، بانر، شيت، صفحة المزيد، صفحة التارجت --- */
+.tys-toast{animation:tysToastIn .4s cubic-bezier(.2,1.2,.4,1) backwards}
+@keyframes tysToastIn{from{opacity:0;transform:translateY(-16px) scale(.92)}to{opacity:1;transform:none}}
+.tys-rise-sm{animation:tysRise .4s ease backwards}
+.tys-shake{animation:tysShake .45s ease-in-out}
+@keyframes tysShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.tys-fade{animation:tysFadeIn .25s ease backwards}
+@keyframes tysFadeIn{from{opacity:0}to{opacity:1}}
+.tys-sheet{animation:tysSheetUp .4s cubic-bezier(.2,.9,.3,1.1) backwards}
+@keyframes tysSheetUp{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
+.orn-inner-view{animation:tysSlide .38s cubic-bezier(.16,1,.3,1) backwards}
+.tys-more-group{animation:tysRise .5s ease backwards}
+.tys-more-group:nth-of-type(2){animation-delay:.06s}.tys-more-group:nth-of-type(3){animation-delay:.12s}.tys-more-group:nth-of-type(4){animation-delay:.18s}.tys-more-group:nth-of-type(5){animation-delay:.24s}
+.tys-page-target>*{animation:tysRise .5s ease backwards}
+.tys-page-target>*:nth-child(2){animation-delay:.05s}.tys-page-target>*:nth-child(3){animation-delay:.1s}.tys-page-target>*:nth-child(4){animation-delay:.15s}.tys-page-target>*:nth-child(5){animation-delay:.2s}.tys-page-target>*:nth-child(n+6){animation-delay:.25s}
+.tys-bar-seg{transform-origin:right center;animation:tysBarGrow .9s cubic-bezier(.16,1,.3,1) .2s backwards}
+@keyframes tysBarGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@media (prefers-reduced-motion:reduce){.tys-toast,.tys-rise-sm,.tys-shake,.tys-fade,.tys-sheet,.orn-inner-view,.tys-more-group,.tys-page-target>*,.tys-bar-seg{animation:none!important}}
+
+/* شكل كروت باقات Premier فقط: شريط برتقالي أعلى الكارت، مربعات كريمي للأرقام، فواصل خفيفة. النصوص والألوان الأساسية زي ما هي. */
+.tys-pkg{position:relative;overflow:hidden;border-color:#f3e3d4!important;box-shadow:0 8px 24px rgba(160,80,20,.09),0 1px 2px rgba(43,20,0,.05)!important;background:linear-gradient(180deg,#fffaf5 0,#fff 120px)!important}
+.tys-pkg::before{content:"";position:absolute;inset:0 0 auto 0;height:5px;background:linear-gradient(90deg,var(--color-primary-500),#ffb070)}
+.tys-pkg-stat{background:#fff4e8;border:1px solid #f6e2cf;border-radius:16px;padding:10px 4px}
+.tys-pkg ul li{padding:5px 0;border-bottom:1px dashed #f1e1d2}
+.tys-pkg ul li:last-child{border-bottom:0}

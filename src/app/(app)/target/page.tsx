@@ -12,6 +12,7 @@ import type { KpiKey } from "@/lib/constants";
 import { useMonth } from "@/components/AppShell";
 import { KpiIcon } from "@/components/KpiIcon";
 import { workingDatesInMonth } from "@/lib/dates";
+import { Bounce } from "@/components/motion";
 
 type KpiForm = {
   kpiKey: KpiKey;
@@ -177,7 +178,7 @@ export default function TargetPage() {
               <p className="mt-1.5 max-w-md text-xs leading-6 text-[var(--color-text-secondary)]">كل إعدادات الشهر في مكان واحد — راجع أهدافك قبل الحفظ.</p>
             </div>
             <span role="status" aria-live="polite" className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-extrabold ${saveState.tone}`}>
-              {saveState.label}
+              <Bounce value={saveState.label}>{saveState.label}</Bounce>
             </span>
           </div>
         </div>
@@ -220,7 +221,7 @@ export default function TargetPage() {
           <p className="text-sm font-black text-[var(--color-text-primary)]">توزيع الأوزان</p>
           <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-[var(--color-surface-cream)]">
             {kpis.filter((k) => k.weight > 0).map((k, i) => (
-              <span key={k.kpiKey} style={{ width: `${k.weight}%`, background: ["var(--color-primary-600)", "var(--color-primary-500)", "var(--color-primary-700)", "#e7a06a", "#f2c49f"][i % 5] }} />
+              <span key={k.kpiKey} className="tys-bar-seg" style={{ width: `${k.weight}%`, background: ["var(--color-primary-600)", "var(--color-primary-500)", "var(--color-primary-700)", "#e7a06a", "#f2c49f"][i % 5] }} />
             ))}
           </div>
           <ul className="mt-3 grid grid-cols-2 gap-2 text-xs font-bold text-[var(--color-text-secondary)]">

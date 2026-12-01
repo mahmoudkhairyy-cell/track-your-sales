@@ -1,5 +1,6 @@
 "use client";
 
+import { CountText } from "@/components/motion";
 import { BrandLogo, brandKeysFrom } from "@/components/BrandLogo";
 import { useHistoryView } from "@/lib/use-history-view";
 import { Fragment, FormEvent, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -653,12 +654,12 @@ export default function WikiPage() {
             </ul>
           </article>
           <div className="space-y-4">
-            {PREMIER_PERKS.map((pkg) => (
-              <article key={pkg.name} className="orn-rich-card rounded-[24px] border border-white bg-white p-4 shadow-sm">
+            {PREMIER_PERKS.map((pkg, i) => (
+              <article key={pkg.name} style={{ animationDelay: `${i * 70}ms` }} className="tys-rise tys-pkg orn-rich-card rounded-[24px] border border-white bg-white p-4 shadow-sm">
                 <div className="flex items-center justify-between gap-3">
                   <p className="text-lg font-black">{pkg.name}</p>
                   <p className="rounded-xl bg-gradient-to-br from-[var(--color-primary-500)] to-[var(--color-primary-600)] px-3 py-1.5 text-center text-sm font-extrabold leading-5 text-white">
-                    {pkg.price.toLocaleString("en-US")} جنيه
+                    <CountText value={pkg.price} ms={900} format={(n) => n.toLocaleString("en-US")} /> جنيه
                     <span className="block text-[11px] font-bold opacity-90">اشتراك شهري</span>
                   </p>
                 </div>
@@ -668,7 +669,7 @@ export default function WikiPage() {
                     [pkg.minutes, "دقائق لكل الشبكات"],
                     [String(pkg.lines), "خطوط العيلة"],
                   ].map(([num, label]) => (
-                    <div key={label}>
+                    <div key={label} className="tys-pkg-stat">
                       <p className="text-2xl font-black text-[var(--color-primary-700)]">{num}</p>
                       <p className="text-[11px] leading-4 text-[var(--color-text-secondary)]">{label}</p>
                     </div>
@@ -767,10 +768,10 @@ export default function WikiPage() {
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <p className="text-lg font-black">{plan.nameAr}</p>
-                    <p className="text-xs text-[var(--color-text-secondary)]">اشتراك شهري {money(plan.price)} جنيه رصيد</p>
+                    <p className="text-xs text-[var(--color-text-secondary)]">اشتراك شهري <CountText value={plan.price} ms={900} format={money} /> جنيه رصيد</p>
                   </div>
                   <p className="rounded-xl bg-gradient-to-br from-[var(--color-primary-500)] to-[var(--color-primary-600)] px-3 py-1.5 text-center text-sm font-extrabold leading-5 text-white">
-                    {money(plan.renewalPrice)} جنيه
+                    <CountText value={plan.renewalPrice} ms={900} format={money} /> جنيه
                     <span className="block text-[11px] font-bold opacity-90">تجديد</span>
                   </p>
                 </div>
@@ -802,10 +803,10 @@ export default function WikiPage() {
                 <details className="mt-3 text-sm text-[var(--color-text-secondary)]">
                   <summary className="cursor-pointer text-xs font-bold text-[var(--color-text-secondary)]">تفاصيل التفعيل والمزايا</summary>
                   <ul className="mt-2 space-y-2 leading-6">
-                    <li>• سعر الخط بالباقة: <span className="font-black text-[var(--color-primary-700)]">{money(plan.customerPrice)} جنيه</span></li>
-                    <li>• تفعيل بضريبة: <span className="font-black text-[var(--color-primary-700)]">{money(plan.activationWithTax)} جنيه</span></li>
-                    <li>• اشحن ع الخط عشان يوصله <span className="font-black text-[var(--color-primary-700)]">{money(plan.activationNoTax)} جنيه</span></li>
-                    <li>• التجديد: <span className="font-black text-[var(--color-primary-700)]">{money(plan.renewalPrice)} جنيه</span></li>
+                    <li>• سعر الخط بالباقة: <span className="font-black text-[var(--color-primary-700)]"><CountText value={plan.customerPrice} ms={900} format={money} /> جنيه</span></li>
+                    <li>• تفعيل بضريبة: <span className="font-black text-[var(--color-primary-700)]"><CountText value={plan.activationWithTax} ms={900} format={money} /> جنيه</span></li>
+                    <li>• اشحن ع الخط عشان يوصله <span className="font-black text-[var(--color-primary-700)]"><CountText value={plan.activationNoTax} ms={900} format={money} /> جنيه</span></li>
+                    <li>• التجديد: <span className="font-black text-[var(--color-primary-700)]"><CountText value={plan.renewalPrice} ms={900} format={money} /> جنيه</span></li>
                     {plan.perks.map((perk) => (
                       <li key={perk}>• <span className="font-black text-[var(--color-primary-700)]">{perk}</span></li>
                     ))}
