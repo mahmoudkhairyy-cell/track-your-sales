@@ -4,6 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import { KPI_CATALOG, type KpiKey, unitEn } from "@/lib/constants";
 import { cairoISODate, cairoYearMonth, monthLabelAr } from "@/lib/dates";
 import { haptic } from "@/lib/prefs";
+import { Bounce } from "@/components/motion";
 import { Banner, PrimaryButton, inputClass, useToast } from "@/components/ui";
 import { ApiError, api } from "@/lib/client";
 import { useMonth } from "@/components/AppShell";
@@ -270,7 +271,7 @@ export default function LogPage() {
                 <div>
                   <p className="font-extrabold" dir="ltr">{item.nameEn}</p>
                   <p className="text-[11px] font-bold text-[var(--color-primary-700)]">
-                    {excluded ? "متتحسبش غير لما تكمل 90%" : commission > 0 ? `كوميشن ${commission} ج` : " "}
+                    <Bounce value={`${excluded}-${commission}`}>{excluded ? "متتحسبش غير لما تكمل 90%" : commission > 0 ? `كوميشن ${commission} ج` : " "}</Bounce>
                   </p>
                 </div>
               </div>
@@ -286,7 +287,7 @@ export default function LogPage() {
               </div>
               <div>
                 <p className="text-[11px] text-[var(--color-text-secondary)]">الباقي</p>
-                <p className="text-sm font-black tabular-nums text-[var(--color-primary-700)]">{d ? formatQty(Math.max(0, d.remaining)) : "—"}</p>
+                <p className="text-sm font-black tabular-nums text-[var(--color-primary-700)]"><Bounce value={d ? Math.max(0, d.remaining) : -1}>{d ? formatQty(Math.max(0, d.remaining)) : "—"}</Bounce></p>
               </div>
             </div>
             <div className="mt-2.5 flex items-center gap-2">
@@ -318,7 +319,7 @@ export default function LogPage() {
         <section className="orn-rich-card rounded-[22px] border border-white bg-white p-3 shadow-[0_1px_2px_rgba(43,20,0,.04)] sm:rounded-[24px] sm:p-4">
           <div className="mb-2 flex items-center justify-between">
             <p className="text-sm font-black">✅ الكواليتي (15%)</p>
-            <p className="text-xs font-extrabold text-[var(--color-primary-700)]">{qualityScore}% من 15%</p>
+            <p className="text-xs font-extrabold text-[var(--color-primary-700)]"><Bounce value={qualityScore}>{qualityScore}% من 15%</Bounce></p>
           </div>
           <div className="mb-3 h-2 overflow-hidden rounded-full bg-[var(--color-primary-50)]" role="progressbar" aria-label="نسبة الكواليتي" aria-valuemin={0} aria-valuemax={15} aria-valuenow={qualityScore}>
             <div className="h-full rounded-full bg-gradient-to-l from-[var(--color-primary-500)] to-[var(--color-primary-700)] transition-all duration-500" style={{ width: `${Math.min(100, (qualityScore / 15) * 100)}%` }} />
@@ -362,7 +363,7 @@ export default function LogPage() {
         />
       </section>
 
-      <PrimaryButton type="submit" disabled={pending}>
+      <PrimaryButton type="submit" disabled={pending} className="tys-shimmer">
         {pending ? "⏳ بنحفظ..." : "💾 احفظ الإنجاز"}
       </PrimaryButton>
       <p className="text-center text-xs text-[var(--color-text-secondary)]">التاريخ اللي فوق هو اللي بيحدد الشهر · الشهر المعروض: {month}</p>

@@ -92,3 +92,24 @@ export function MonthDiamond({ value, children }: { value: number; children?: Re
     </>
   );
 }
+
+/** نبضة صغيرة لما القيمة تتغير (مش بتشتغل أول ما الصفحة تفتح). */
+export function Bounce({ value, children }: { value: string | number; children: ReactNode }) {
+  const prev = useRef(value);
+  const [n, setN] = useState(0);
+  useEffect(() => {
+    if (prev.current !== value) {
+      prev.current = value;
+      const id = requestAnimationFrame(() => setN((x) => x + 1));
+      return () => cancelAnimationFrame(id);
+    }
+  }, [value]);
+  return <span key={n} className={n > 0 ? "tys-bounce" : undefined} style={{ display: "inline-block" }}>{children}</span>;
+}
+
+/** مؤشر الكتابة: ٣ نقط بتنوّر وتطفي. */
+export function TypingDots() {
+  return (
+    <span className="tys-dots" aria-hidden="true"><i /><i /><i /></span>
+  );
+}
