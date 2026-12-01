@@ -1,0 +1,94 @@
+"use client";
+
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import "./motion.css";
+
+/** حركة فقط: بتحسب تقدم 0→1 بـ easeOutQuart. لو الجهاز طالب تقليل الحركة، النتيجة النهائية فورًا. */
+export function useEased(ms = 1500, delay = 0) {
+  const [t, setT] = useState(0);
+  const raf = useRef(0);
+  useEffect(() => {
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    if (reduce) {
+      raf.current = requestAnimationFrame(() => setT(1));
+      return () => cancelAnimationFrame(raf.current);
+    }
+    let start: number | null = null;
+    const step = (ts: number) => {
+      if (start === null) start = ts + delay;
+      const p = Math.min(Math.max((ts - start) / ms, 0), 1);
+      setT(1 - Math.pow(1 - p, 4));
+      if (p < 1) raf.current = requestAnimationFrame(step);
+      else setT(1);
+    };
+    raf.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf.current);
+  }, [ms, delay]);
+  return t;
+}
+
+/** رقم بيعد لحد قيمته. القيمة النهائية بالظبط هي اللي بتتعرض في الآخر. */
+export function CountText({ value, format, ms = 1500, delay = 0 }: { value: number; format: (n: number) => string; ms?: number; delay?: number }) {
+  const t = useEased(ms, delay);
+  const shown = t >= 1 ? value : Number.isInteger(value) ? Math.round(value * t) : Math.round(value * t * 10) / 10;
+  return <>{format(shown)}</>;
+}
+
+/** عرض شريط التقدم (نفس الشكل) بيتملّي بالحركة. */
+export function TrackFill({ pct, delay = 0 }: { pct: number; delay?: number }) {
+  const t = useEased(1300, delay);
+  return <i style={{ width: `${pct * t}%` }} />;
+}
+
+/** دايرة الـKPI الصغيرة (نفس الـmarkup القديم) بتتملّي بالحركة. */
+export function KpiRingSvg({ pct, delay = 0 }: { pct: number; delay?: number }) {
+  const t = useEased(1300, delay);
+  return (
+    <svg viewBox="0 0 55 55" aria-hidden="true">
+      <circle cx="27.5" cy="27.5" r="24" />
+      <circle className="orn-ring-fill" cx="27.5" cy="27.5" r="24" pathLength="100" strokeDasharray={`${pct * t} 100`} />
+    </svg>
+  );
+}
+
+/** الألماسة الكبيرة (نفس الـmarkup القديم) + نقطة على طرف التعبئة وقت الحركة + رشّة نجاح عند الانتهاء + توهج مرة. */
+export function MonthDiamond({ value, children }: { value: number; children?: ReactNode }) {
+  const t = useEased(1900, 150);
+  const pct = Math.min(100, Math.max(0, value));
+  const shown = pct * t;
+  const done = t >= 1;
+  const pathRef = useRef<SVGPathElement>(null);
+  const [pt, setPt] = useState<{ x: number; y: number } | null>(null);
+  useEffect(() => {
+    const p = pathRef.current;
+    if (!p || shown < 1 || done) {
+      const id = requestAnimationFrame(() => setPt(null));
+      return () => cancelAnimationFrame(id);
+    }
+    const q = p.getPointAtLength((p.getTotalLength() * shown) / 100);
+    const id = requestAnimationFrame(() => setPt({ x: q.x, y: q.y }));
+    return () => cancelAnimationFrame(id);
+  }, [shown, done]);
+  const burst = done && value > 0;
+  return (
+    <>
+      <svg viewBox="0 0 200 200" aria-hidden="true" className={done && value > 0 ? "tys-glow-once" : undefined}>
+        <path className="orn-diamond-track" d="M100 4L196 100L100 196L4 100Z" />
+        <path ref={pathRef} className="orn-diamond-fill" d="M100 4L196 100L100 196L4 100Z" pathLength="100" strokeDasharray={`${shown} 100`} />
+        <path className="orn-diamond-inner" d="M100 20L180 100L100 180L20 100Z" />
+        <path className="orn-diamond-corners" d="M74 4H50L4 50V74 M126 196H150L196 150V126" />
+        {pt ? <circle cx={pt.x} cy={pt.y} r="5" fill="#fff" stroke="#ff7900" strokeWidth="2.5" /> : null}
+      </svg>
+      {burst ? (
+        <div className="tys-burst" aria-hidden="true">
+          {Array.from({ length: 12 }).map((_, i) => {
+            const a = (i / 12) * Math.PI * 2;
+            const d = 62 + (i % 3) * 12;
+            return <span key={i} style={{ ["--tx" as string]: `${Math.cos(a) * d}px`, ["--ty" as string]: `${Math.sin(a) * d}px`, background: i % 2 ? "#ff7900" : "#ffb25e", animationDelay: `${i * 0.015}s` }} />;
+          })}
+        </div>
+      ) : null}
+      {children}
+    </>
+  );
+}

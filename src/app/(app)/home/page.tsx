@@ -13,6 +13,7 @@ import { useMonth } from "@/components/AppShell";
 import { KpiIcon } from "@/components/KpiIcon";
 import { RobotMascot } from "@/components/robot-mascot";
 import { ReminderBell } from "@/components/ReminderBell";
+import { CountText, KpiRingSvg, MonthDiamond, TrackFill } from "@/components/motion";
 import { pushReport, readSyncStatus, type SyncStatus } from "@/lib/sync";
 
 type KpiRow = {
@@ -158,16 +159,11 @@ export default function HomePage() {
       </section>
       <section className="orn-monthly orn-card" aria-label="الأداء الشهري">
         <div className="orn-month-ring" role="img" aria-label={`إجمالي تحقيق التارجت ${formatPercent(data.overall)}%`}>
-          <svg viewBox="0 0 200 200" aria-hidden="true">
-            <path className="orn-diamond-track" d="M100 4L196 100L100 196L4 100Z" />
-            <path className="orn-diamond-fill" d="M100 4L196 100L100 196L4 100Z" pathLength="100" strokeDasharray={`${Math.min(100, Math.max(0, data.overall))} 100`} />
-            <path className="orn-diamond-inner" d="M100 20L180 100L100 180L20 100Z" />
-            <path className="orn-diamond-corners" d="M74 4H50L4 50V74 M126 196H150L196 150V126" />
-          </svg>
-          <div className="orn-month-center"><span>إجمالي تحقيق التارجت</span><strong dir="ltr">{formatPercent(data.overall)}<small>%</small></strong></div>
+          <MonthDiamond value={data.overall} />
+          <div className="orn-month-center"><span>إجمالي تحقيق التارجت</span><strong dir="ltr"><CountText value={data.overall} format={formatPercent} ms={1900} delay={150} /><small>%</small></strong></div>
         </div>
         <RobotMascot size={54} className="orn-mascot-home" progress={data.overall} greetOnMount />
-        <div className="orn-month-side"><span className={`orn-status ${onTrack === false ? "is-behind" : ""}`}>{onTrack === null ? "مستني بيانات" : onTrack ? "On track" : "Behind"}</span><div className="orn-commission"><p>الكوميشن اللي حققته</p><strong dir="ltr">{formatMoney(data.estimatedCommission)}</strong><small>جنيه</small></div></div>
+        <div className="orn-month-side"><span className={`orn-status ${onTrack === false ? "is-behind" : ""}`}>{onTrack === null ? "مستني بيانات" : onTrack ? "On track" : "Behind"}</span><div className="orn-commission"><p>الكوميشن اللي حققته</p><strong dir="ltr"><CountText value={data.estimatedCommission} format={formatMoney} ms={1900} delay={150} /></strong><small>جنيه</small></div></div>
       </section>
 
       {/* المطلوب */}
@@ -204,14 +200,14 @@ export default function HomePage() {
       <section className="orn-kpis">
         <h2 className="orn-section-title">مؤشرات الأداء</h2>
         <div className="orn-kpi-grid">
-          {data.kpis.map((kpi) => {
+          {data.kpis.map((kpi, idx) => {
             const onTrackKpi = kpi.achieved >= kpi.expectedToDate;
             const pct = Math.min(100, Math.max(0, kpi.percent));
-            return <article key={kpi.kpiKey} className={`orn-kpi orn-card ${kpi.percent >= 100 ? "is-win" : ""}`}>
+            return <article key={kpi.kpiKey} className={`orn-kpi orn-card tys-rise ${kpi.percent >= 100 ? "is-win" : ""}`} style={{ animationDelay: `${idx * 60}ms` }}>
               <span className="orn-watermark"><KpiIcon kpiKey={kpi.kpiKey}/></span>
               <div className="orn-kpi-head"><div className="orn-kpi-identity"><span className="orn-kpi-icon"><KpiIcon kpiKey={kpi.kpiKey}/></span><span dir="ltr">{kpi.nameEn}</span></div><span className={`orn-status ${onTrackKpi ? "" : "is-behind"}`}>{onTrackKpi ? "On track" : `ناقص ${formatQty(Math.max(0, Math.ceil(kpi.expectedToDate-kpi.achieved)))}`}</span></div>
-              <div className="orn-kpi-body"><div className="orn-kpi-numbers" dir="ltr"><strong>{formatQty(kpi.achieved)}</strong><span>/ {formatQty(kpi.target)}</span></div><div className="orn-kpi-ring"><svg viewBox="0 0 55 55" aria-hidden="true"><circle cx="27.5" cy="27.5" r="24"/><circle className="orn-ring-fill" cx="27.5" cy="27.5" r="24" pathLength="100" strokeDasharray={`${pct} 100`}/></svg><b>{Math.round(kpi.percent)}%</b></div></div>
-              <div className="orn-track" role="progressbar" aria-label={kpi.nameEn} aria-valuenow={Math.round(kpi.percent)} aria-valuemin={0} aria-valuemax={Math.max(100,Math.round(kpi.percent))}><i style={{width:`${pct}%`}}/></div>
+              <div className="orn-kpi-body"><div className="orn-kpi-numbers" dir="ltr"><strong><CountText value={kpi.achieved} format={formatQty} ms={1300} delay={idx * 60} /></strong><span>/ {formatQty(kpi.target)}</span></div><div className="orn-kpi-ring"><KpiRingSvg pct={pct} delay={idx * 60} /><b><CountText value={Math.round(kpi.percent)} format={String} ms={1300} delay={idx * 60} />%</b></div></div>
+              <div className="orn-track" role="progressbar" aria-label={kpi.nameEn} aria-valuenow={Math.round(kpi.percent)} aria-valuemin={0} aria-valuemax={Math.max(100,Math.round(kpi.percent))}><TrackFill pct={pct} delay={idx * 60} /></div>
               <p className="orn-kpi-foot">{kpi.percent >= 100 ? <><span>✦</span> {kpi.percent > 100 ? "عدّيت التارجت، عاش!" : "حققت التارجت، عاش!"}</> : kpi.remaining > 0 && data.work.remaining > 0 ? <>محتاج <b>{formatQty(Math.ceil(kpi.remaining/data.work.remaining))}</b> يوميًا</> : <>المتبقي {formatQty(kpi.remaining)} {kpi.unitAr}</>}</p>
             </article>;
           })}
