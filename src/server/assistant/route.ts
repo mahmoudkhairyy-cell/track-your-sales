@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { retrieveRelevantKB } from "./retrieve";
-import { localAnswer } from "./local";
+import { localAnswer, compileFixedRules, type FixedRule } from "./local";
 import { cacheGet, cacheSet, directAnswer, dslPriceAnswer, freemaxPriceAnswer, questionKey, rateLimited } from "./direct";
 
 export const runtime = "nodejs";
@@ -100,6 +100,46 @@ function getKnowledgeBase(): Promise<string> {
   return knowledgeBasePromise;
 }
 
+// بيانات الردود الثابتة برضه مش في الريبو: بتتقرأ وقت التشغيل من ASSISTANT_RULES_URL
+// (نفس أسلوب قاعدة المعرفة)، أو من قسم ```json داخل سطر فيه local-rules جوه قاعدة المعرفة نفسها.
+let localRulesPromise: Promise<FixedRule[]> | null = null;
+let localRulesLoadedAt = 0;
+
+function rulesFromKb(kb: string): FixedRule[] {
+  const section = kb.split(/\n/).length ? kb : "";
+  const marker = section.match(/local-rules[^\n]*\n[\s\S]*?```json\s*([\s\S]*?)```/);
+  if (!marker) return [];
+  try {
+    const parsed = JSON.parse(marker[1]);
+    return Array.isArray(parsed) ? (parsed as FixedRule[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+function getLocalRules(kb: string): Promise<FixedRule[]> {
+  if (localRulesPromise && Date.now() - localRulesLoadedAt > KB_TTL_MS) localRulesPromise = null;
+  if (!localRulesPromise) {
+    localRulesLoadedAt = Date.now();
+    localRulesPromise = (async () => {
+      const url = process.env.ASSISTANT_RULES_URL;
+      if (!url) return rulesFromKb(kb);
+      const headers: Record<string, string> = {};
+      const token = process.env.ASSISTANT_KB_TOKEN;
+      if (token) headers.Authorization = `Bearer ${token}`;
+      if (url.includes("api.github.com")) headers.Accept = "application/vnd.github.raw+json";
+      const response = await fetch(url, { headers, signal: AbortSignal.timeout(10000) });
+      if (!response.ok) throw new Error(`rules_fetch_${response.status}`);
+      const parsed = JSON.parse(await response.text());
+      return Array.isArray(parsed) ? (parsed as FixedRule[]) : [];
+    })();
+    localRulesPromise.catch(() => {
+      localRulesPromise = null; // اسمح بإعادة المحاولة في الطلب اللي بعده
+    });
+  }
+  return localRulesPromise;
+}
+
 export function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request.headers.get("origin")) });
 }
@@ -160,7 +200,8 @@ export async function POST(request: NextRequest) {
       countLocal("direct");
       return NextResponse.json({ answer: direct }, { headers });
     }
-    const local = localAnswer(knowledgeBase, question);
+    const localRules = compileFixedRules(await getLocalRules(knowledgeBase));
+    const local = localAnswer(knowledgeBase, question, localRules);
     if (local) {
       countLocal(local.kind);
       console.log(`assistant local answer: ${local.kind}`);
