@@ -4,16 +4,18 @@
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { directAnswer, dslPriceAnswer, freemaxPriceAnswer } from "../src/server/assistant/direct";
-import { FIXED_ANSWERS, localAnswer } from "../src/server/assistant/local";
+import { compileFixedRules, localAnswer, type FixedRule } from "../src/server/assistant/local";
 
 const kbPath = path.join(process.cwd(), "src/server/assistant/knowledge-base.md");
 const casesPath = path.join(process.cwd(), "scripts/test-assistant-local.cases.json");
-if (!existsSync(kbPath) || !existsSync(casesPath)) {
-  console.error("محتاج knowledge-base.md و test-assistant-local.cases.json (خاصين)");
+const rulesPath = path.join(process.cwd(), "scripts/local-rules.json");
+if (!existsSync(kbPath) || !existsSync(casesPath) || !existsSync(rulesPath)) {
+  console.error("محتاج knowledge-base.md و test-assistant-local.cases.json و local-rules.json (خاصين)");
   process.exit(1);
 }
 const kb = readFileSync(kbPath, "utf8");
 const cases: { q: string; local: boolean; expect?: string[]; forbid?: string[] }[] = JSON.parse(readFileSync(casesPath, "utf8"));
+const FIXED_ANSWERS = compileFixedRules(JSON.parse(readFileSync(rulesPath, "utf8")) as FixedRule[]);
 const baseline = process.argv.includes("--baseline");
 const verbose = process.argv.includes("-v");
 
@@ -22,7 +24,7 @@ const failures: string[] = [];
 for (const c of cases) {
   const hit = baseline
     ? (() => { const a = directAnswer(kb, c.q) ?? freemaxPriceAnswer(kb, c.q) ?? dslPriceAnswer(kb, c.q); return a ? { answer: a, kind: "direct" } : null; })()
-    : localAnswer(kb, c.q) ?? (() => { const a = directAnswer(kb, c.q) ?? freemaxPriceAnswer(kb, c.q) ?? dslPriceAnswer(kb, c.q); return a ? { answer: a, kind: "direct" } : null; })();
+    : localAnswer(kb, c.q, FIXED_ANSWERS) ?? (() => { const a = directAnswer(kb, c.q) ?? freemaxPriceAnswer(kb, c.q) ?? dslPriceAnswer(kb, c.q); return a ? { answer: a, kind: "direct" } : null; })();
   if (c.local) {
     localTotal++;
     if (hit) {
