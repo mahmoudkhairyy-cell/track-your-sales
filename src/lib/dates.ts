@@ -101,6 +101,23 @@ export function workingDatesInMonth(
   return listMonthDates(yearMonth).filter((iso) => isWorkingDate(iso, workingDays, holidaySet));
 }
 
+/**
+ * عدد الإجازات اللي الموظف كتبه بإيده للشهر. الأيام اللي علّم عليها في التقويم بتتحسب الأول،
+ * والباقي (لو العدد أكبر من المعلّم) بيتخصم من آخر أيام الشغل في الشهر.
+ */
+export function effectiveHolidayDates(
+  yearMonth: string,
+  workingDays: WorkingDays,
+  marked: string[],
+  leaveCount: number | null | undefined,
+): string[] {
+  const result = [...marked];
+  const extra = Math.max(0, Math.floor(leaveCount ?? 0) - marked.length);
+  if (extra === 0) return result;
+  const open = workingDatesInMonth(yearMonth, workingDays, marked);
+  return [...result, ...open.slice(-extra)];
+}
+
 export function elapsedWorkingDates(
   yearMonth: string,
   workingDays: WorkingDays,

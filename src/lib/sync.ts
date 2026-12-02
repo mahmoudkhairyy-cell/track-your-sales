@@ -27,6 +27,7 @@ type SettingsSnapshot = {
   fullCommission: number;
   kpis: { kpiKey: string; target: number; weight: number; unitAr: string }[];
   holidays: { date: string; note?: string | null }[];
+  leaveCount?: number;
   workingDays: Record<string, boolean>;
 };
 
@@ -137,6 +138,7 @@ async function pushReportOnce(): Promise<boolean> {
           fullCommission: settings.settings.fullCommission,
           kpis: settings.settings.kpis,
           holidays: settings.settings.holidays,
+          leaveCount: settings.settings.leaveCount,
           workingDays: settings.settings.workingDays,
         },
         entries: entriesResult.entries.map((e) => ({

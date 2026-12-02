@@ -28,7 +28,7 @@ import {
   newLinesDailyNeed,
   sumWeights,
 } from "@/lib/calculations";
-import { cairoISODate, cairoYearMonth, listMonthDates, monthDateRange, monthLabelAr, shiftYearMonth } from "@/lib/dates";
+import { effectiveHolidayDates, cairoISODate, cairoYearMonth, listMonthDates, monthDateRange, monthLabelAr, shiftYearMonth } from "@/lib/dates";
 import { validateQuantity } from "@/lib/quantity";
 import { backupSummary, parseBackup, type BackupFile } from "@/lib/backup";
 import { applyBackupToState, checkRestoreRequest } from "@/lib/restore";
@@ -100,6 +100,8 @@ type MonthRow = {
   workingDays: WorkingDays;
   kpis: KpiRow[];
   holidays: Holiday[];
+  /** عدد الإجازات اللي الموظف كتبه للشهر (لو مش موجود، بيبقى عدد الأيام المعلّمة). */
+  leaveCount?: number;
   quality?: QualityScores;
 };
 
@@ -119,6 +121,7 @@ type Bundle = {
   workingDays: WorkingDays;
   kpis: KpiRow[];
   holidays: Holiday[];
+  leaveCount: number;
   quality: QualityScores;
   monthSettingsId: null;
 };
@@ -304,6 +307,7 @@ function defaultBundle(yearMonth: string, role: Role): Bundle {
       sortOrder: index,
     })),
     holidays: [],
+    leaveCount: 0,
     quality: { checks: { ...ZERO_QUALITY.checks } },
     monthSettingsId: null,
   };
@@ -321,23 +325,9 @@ function prefillBundle(state: State, yearMonth: string, role: Role): Bundle {
   const prev = previous ? state.months[previous] : undefined;
   if (!prev) return base;
   const prevMap = new Map((prev.kpis ?? []).map((item) => [item.kpiKey, item]));
-  // الإجازات بتتنقل حسب أيام الأسبوع: لو اختار التلات، كل التلاتات في الشهر الجديد إجازة.
-  const [year, month] = yearMonth.split("-").map(Number);
-  const daysInMonth = new Date(Date.UTC(year, month, 0)).getUTCDate();
-  const weekdays = new Set((prev.holidays ?? []).map((item) => {
-    const [y, m, d] = item.date.split("-").map(Number);
-    return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-  }));
-  const holidays: Holiday[] = [];
-  for (let day = 1; day <= daysInMonth; day += 1) {
-    const weekday = new Date(Date.UTC(year, month - 1, day)).getUTCDay();
-    if (weekdays.has(weekday)) {
-      holidays.push({ date: `${yearMonth}-${String(day).padStart(2, "0")}`, note: null });
-    }
-  }
+  // الإجازات بتبدأ فاضية كل شهر، والموظف بيكتب عددها بإيده.
   return {
     ...base,
-    holidays,
     fullCommission: prev.fullCommission,
     kpis: base.kpis.map((kpi) => {
       const old = prevMap.get(kpi.kpiKey);
@@ -373,6 +363,7 @@ function loadBundle(state: State, yearMonth: string): Bundle {
     workingDays: { ...(row.workingDays ?? DEFAULT_WORKING_DAYS) },
     kpis,
     holidays: [...(row.holidays ?? [])].sort((a, b) => a.date.localeCompare(b.date)),
+    leaveCount: Math.max(row.leaveCount ?? 0, (row.holidays ?? []).length),
     quality: row.quality ? qualityFromChecks(row.quality.checks) : { checks: { ...ZERO_QUALITY.checks } },
     monthSettingsId: null,
   };
@@ -512,7 +503,12 @@ function putMonth(state: State, yearMonth: string, data: Record<string, unknown>
   if (!state.months[yearMonth] && hasChecks) {
     fail(409, "احفظ تارجت الشهر الأول قبل ما تعلّم بنود الكواليتي");
   }
-  state.months[yearMonth] = { fullCommission, workingDays, kpis, holidays, quality };
+  const rawLeave = data.leaveCount === undefined || data.leaveCount === null || data.leaveCount === "" ? holidays.length : Number(data.leaveCount);
+  if (!Number.isInteger(rawLeave) || rawLeave < 0) fail(400, "عدد الإجازات لازم يكون رقم صحيح صفر أو أكبر");
+  const monthLength = new Date(Date.UTC(Number(yearMonth.slice(0, 4)), Number(yearMonth.slice(5, 7)), 0)).getUTCDate();
+  if (rawLeave > monthLength) fail(400, `عدد الإجازات مايزيدش عن ${monthLength} يوم`);
+  if (rawLeave < holidays.length) fail(400, `عدد الإجازات (${rawLeave}) أقل من الأيام المعلّمة في التقويم (${holidays.length})`);
+  state.months[yearMonth] = { fullCommission, workingDays, kpis, holidays, leaveCount: rawLeave, quality };
   const bundle = loadBundle(state, yearMonth);
   return {
     message: "✅ إعدادات الشهر اتحفظت",
@@ -653,7 +649,7 @@ function getDashboard(state: State, params: URLSearchParams) {
   achieved.quality = qualityPercent(bundle.quality);
   const achievedTyped = achieved as Record<KpiKey, number>;
 
-  const holidayDates = bundle.holidays.map((item) => item.date);
+  const holidayDates = effectiveHolidayDates(yearMonth, bundle.workingDays, bundle.holidays.map((item) => item.date), bundle.leaveCount);
   const work = buildWorkdayStats(yearMonth, bundle.workingDays, holidayDates, today);
   const companyRuleOptions = { newLinesNeedWallets: roleOf(state) !== "manager" };
   const rules = applyCompanyRules(
@@ -738,6 +734,7 @@ function getDashboard(state: State, params: URLSearchParams) {
     fullCommission: bundle.fullCommission,
     workingDays: bundle.workingDays,
     holidays: bundle.holidays,
+    leaveCount: bundle.leaveCount,
     quality: bundle.quality,
     work,
     kpis,
@@ -764,6 +761,7 @@ function exportBackup(state: State) {
     workingDays: { ...(row.workingDays ?? DEFAULT_WORKING_DAYS) },
     kpis: loadBundle(state, yearMonth).kpis,
     holidays: (row.holidays ?? []).map((item) => ({ date: item.date, note: item.note })),
+    leaveCount: Math.max(row.leaveCount ?? 0, (row.holidays ?? []).length),
     quality: row.quality ? { checks: { ...row.quality.checks } } : undefined,
   }));
   const isEmpty = months.length === 0 && state.entries.length === 0 && state.articles.length === 0;

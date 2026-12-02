@@ -30,6 +30,7 @@ export type RestoreMonth = {
   workingDays: WorkingDays;
   kpis: unknown[];
   holidays: unknown[];
+  leaveCount?: number;
   quality?: unknown;
 };
 
@@ -96,6 +97,7 @@ export function applyBackupToState(
       workingDays: month.workingDays,
       kpis: month.kpis.map((kpi, index) => ({ ...kpi, sortOrder: kpi.sortOrder ?? index })),
       holidays: month.holidays.map((item) => ({ date: item.date, note: item.note })),
+      leaveCount: month.leaveCount,
       quality: month.quality
         ? options.qualityFromChecks(month.quality.checks)
         : state.months[month.yearMonth]?.quality,

@@ -29,6 +29,8 @@ export type BackupMonth = {
   workingDays: WorkingDays;
   kpis: BackupKpi[];
   holidays: BackupHoliday[];
+  /** اختياري: عدد الإجازات اللي الموظف كتبه للشهر */
+  leaveCount?: number;
   /** اختياري: الملفات القديمة من غيره بتفضل شغالة */
   quality?: BackupQuality;
 };
@@ -200,6 +202,7 @@ function parseMonth(value: unknown, index: number): BackupMonth {
     workingDays: parseWorkingDays(value.workingDays),
     kpis: value.kpis.map((item, kpiIndex) => parseKpi(item, kpiIndex)),
     holidays: value.holidays.map((item, holidayIndex) => parseHoliday(item, holidayIndex)),
+    leaveCount: typeof value.leaveCount === "number" && Number.isInteger(value.leaveCount) && value.leaveCount >= 0 ? value.leaveCount : undefined,
     quality: parseQuality(value.quality, index),
   };
 }

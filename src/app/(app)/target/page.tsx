@@ -11,7 +11,7 @@ import type { WorkingDays } from "@/lib/types";
 import type { KpiKey } from "@/lib/constants";
 import { useMonth } from "@/components/AppShell";
 import { KpiIcon } from "@/components/KpiIcon";
-import { workingDatesInMonth } from "@/lib/dates";
+import { effectiveHolidayDates, workingDatesInMonth } from "@/lib/dates";
 import { Bounce } from "@/components/motion";
 
 type KpiForm = {
@@ -29,8 +29,8 @@ type Quality = { checks?: Partial<Record<QualityKey, boolean>> };
 const ZERO_QUALITY_FORM: Quality = { checks: {} };
 
 
-function settingsSnapshot(v: { fullCommission: number; workingDays: unknown; kpis: unknown; holidays: unknown; quality: unknown }) {
-  return JSON.stringify({ fullCommission: v.fullCommission, workingDays: v.workingDays, kpis: v.kpis, holidays: v.holidays, quality: v.quality });
+function settingsSnapshot(v: { fullCommission: number; workingDays: unknown; kpis: unknown; holidays: unknown; leaveCount: number | null; quality: unknown }) {
+  return JSON.stringify({ fullCommission: v.fullCommission, workingDays: v.workingDays, kpis: v.kpis, holidays: v.holidays, leaveCount: v.leaveCount, quality: v.quality });
 }
 
 export default function TargetPage() {
@@ -52,8 +52,8 @@ export default function TargetPage() {
   });
   const [kpis, setKpis] = useState<KpiForm[]>([]);
   const [holidays, setHolidays] = useState<Holiday[]>([]);
-  // أول مرة للشهر: لازم الموظف يأكد إجازاته (أو يأكد إنه مفيش) قبل الحفظ.
-  const [holidaysConfirmed, setHolidaysConfirmed] = useState(false);
+  // عدد الإجازات بيكتبه الموظف بإيده لكل شهر (null = لسه ما كتبوش).
+  const [leaveCount, setLeaveCount] = useState<number | null>(null);
   const [quality, setQuality] = useState<Quality>(ZERO_QUALITY_FORM);
   const [yy, mm] = month.split("-").map(Number);
   const monthDays = Array.from({ length: new Date(Date.UTC(yy, mm, 0)).getUTCDate() }, (_, i) => `${month}-${String(i + 1).padStart(2, "0")}`);
@@ -77,7 +77,7 @@ export default function TargetPage() {
         setError("");
       }
     });
-    api<{ settings: { saved: boolean; fullCommission: number; workingDays: WorkingDays; kpis: KpiForm[]; holidays: Holiday[]; quality: Quality } }>(
+    api<{ settings: { saved: boolean; fullCommission: number; workingDays: WorkingDays; kpis: KpiForm[]; holidays: Holiday[]; leaveCount?: number; quality: Quality } }>(
       `/api/months/${month}`,
     )
       .then((result) => {
@@ -87,6 +87,8 @@ export default function TargetPage() {
         setWorkingDays(result.settings.workingDays);
         setKpis(result.settings.kpis);
         setHolidays(result.settings.holidays);
+        const loadedLeave = result.settings.saved ? Math.max(result.settings.leaveCount ?? 0, result.settings.holidays.length) : null;
+        setLeaveCount(loadedLeave);
         setQuality(result.settings.quality ?? ZERO_QUALITY_FORM);
         setBaseline(
           settingsSnapshot({
@@ -94,6 +96,7 @@ export default function TargetPage() {
             workingDays: result.settings.workingDays,
             kpis: result.settings.kpis,
             holidays: result.settings.holidays,
+            leaveCount: loadedLeave,
             quality: result.settings.quality ?? ZERO_QUALITY_FORM,
           }),
         );
@@ -111,7 +114,7 @@ export default function TargetPage() {
 
   const weightSum = sumWeights(kpis);
 
-  const snapshot = settingsSnapshot({ fullCommission, workingDays, kpis, holidays, quality });
+  const snapshot = settingsSnapshot({ fullCommission, workingDays, kpis, holidays, leaveCount, quality });
   const dirty = baseline !== null && snapshot !== baseline;
   const saveState = saving
     ? { label: "⏳ جارٍ الحفظ", tone: "bg-amber-50 text-amber-800 ring-1 ring-amber-200" }
@@ -126,8 +129,8 @@ export default function TargetPage() {
   async function onSave(event: FormEvent) {
     event.preventDefault();
     setError("");
-    if (!saved && !holidaysConfirmed) {
-      const message = "لازم تأكد إجازاتك الأول (أو إنه مفيش إجازات) قبل ما تحفظ. علّم على المربع فوق.";
+    if (leaveCount === null) {
+      const message = "اكتب عدد إجازاتك للشهر ده الأول (اكتب 0 لو مفيش) قبل ما تحفظ.";
       setError(message);
       document.getElementById("holidays-confirm")?.scrollIntoView({ behavior: "smooth", block: "center" });
       toast.push("error", message);
@@ -139,7 +142,7 @@ export default function TargetPage() {
       toast.push("error", message);
       return;
     }
-    const submitted = settingsSnapshot({ fullCommission, workingDays, kpis, holidays, quality });
+    const submitted = settingsSnapshot({ fullCommission, workingDays, kpis, holidays, leaveCount, quality });
     setSaving(true);
     try {
       await api<{ message: string; settings: { saved: boolean } }>(`/api/months/${month}`, {
@@ -149,6 +152,7 @@ export default function TargetPage() {
           workingDays,
           kpis,
           holidays,
+          leaveCount,
           quality,
         }),
       });
@@ -197,22 +201,34 @@ export default function TargetPage() {
         </Link>
       ) : null}
 
-      {!saved ? (
-        <section id="holidays-confirm" className="orn-rich-card rounded-[24px] border-2 border-[var(--color-primary-700)] bg-[var(--color-primary-50)] p-4 text-[var(--color-primary-700)]">
-          <p className="text-sm font-black">📅 الخطوة الأولى: اختار إجازاتك لهذا الشهر</p>
-          <p className="mt-1 text-xs leading-6">اضغط على الأيام اللي هتاخد فيها إجازة في التقويم تحت. لو مش هتاخد إجازة، فعّل التأكيد بس.{holidays.length > 0 ? " الأيام المعلّمة اتنقلت تلقائي من الشهر اللي فات حسب أيام الأسبوع، فشيل أو زوّد اللي يظبط معاك." : ""}</p>
-          <label className="mt-3 flex items-center gap-2 text-sm font-extrabold">
-            <input type="checkbox" checked={holidaysConfirmed} onChange={(e) => setHolidaysConfirmed(e.target.checked)} className="h-5 w-5 accent-[var(--color-primary-700)]" />
-            {holidays.length > 0 ? `أكدت إن عندي ${holidays.length} إجازة` : "مفيش عندي إجازات الشهر ده"}
-          </label>
-        </section>
-      ) : null}
+      <section id="holidays-confirm" className="orn-rich-card rounded-[24px] border-2 border-[var(--color-primary-700)] bg-[var(--color-primary-50)] p-4 text-[var(--color-primary-700)]">
+        <p className="text-sm font-black">📅 عدد إجازاتك الشهر ده</p>
+        <p className="mt-1 text-xs leading-6">اكتب عدد أيام الإجازة بتاعتك لهذا الشهر بإيدك (اكتب 0 لو مفيش). تقدر كمان تعلّم أيام معينة في التقويم تحت.</p>
+        <input
+          aria-label="عدد الإجازات"
+          className={`${inputClass} mt-3 w-28 text-center text-xl font-black`}
+          type="number"
+          inputMode="numeric"
+          min={0}
+          max={monthDays.length}
+          step="1"
+          value={leaveCount === null ? "" : leaveCount}
+          placeholder="0"
+          onChange={(e) => {
+            if (e.target.value === "") { setLeaveCount(null); return; }
+            setLeaveCount(Math.min(monthDays.length, Math.max(0, Math.floor(Number(e.target.value) || 0))));
+          }}
+        />
+        {leaveCount !== null && leaveCount < holidays.length ? (
+          <p className="mt-2 text-xs font-bold">عندك {holidays.length} يوم معلّم في التقويم، فالعدد هيبقى {holidays.length} على الأقل.</p>
+        ) : null}
+      </section>
 
       <section className="orn-rich-card overflow-hidden rounded-[28px] border border-white bg-white p-4 shadow-[0_1px_2px_rgba(43,20,0,.04)]">
         <div className="grid grid-cols-3 gap-2 text-center">
           <div className="orn-rich-card rounded-2xl border border-white bg-white px-2 py-3 shadow-[0_1px_2px_rgba(43,20,0,.04)]"><p className="text-2xl font-black tabular-nums text-[var(--color-text-primary)]">{monthDays.length}</p><p className="text-[11px] text-[var(--color-text-secondary)]">أيام الشهر</p></div>
-          <div className="orn-rich-card rounded-2xl border border-white bg-white px-2 py-3 shadow-[0_1px_2px_rgba(43,20,0,.04)]"><p className="text-2xl font-black tabular-nums text-[var(--color-text-primary)]">{holidays.length}</p><p className="text-[11px] text-[var(--color-text-secondary)]">إجازات</p></div>
-          <div className="orn-rich-card rounded-2xl border border-white bg-white px-2 py-3 shadow-[0_1px_2px_rgba(43,20,0,.04)]"><p className="text-2xl font-black tabular-nums text-[var(--color-text-primary)]">{workingDatesInMonth(month, workingDays, holidays.map((item) => item.date)).length}</p><p className="text-[11px] text-[var(--color-text-secondary)]">أيام شغل</p></div>
+          <div className="orn-rich-card rounded-2xl border border-white bg-white px-2 py-3 shadow-[0_1px_2px_rgba(43,20,0,.04)]"><p className="text-2xl font-black tabular-nums text-[var(--color-text-primary)]">{Math.max(leaveCount ?? 0, holidays.length)}</p><p className="text-[11px] text-[var(--color-text-secondary)]">إجازات</p></div>
+          <div className="orn-rich-card rounded-2xl border border-white bg-white px-2 py-3 shadow-[0_1px_2px_rgba(43,20,0,.04)]"><p className="text-2xl font-black tabular-nums text-[var(--color-text-primary)]">{workingDatesInMonth(month, workingDays, effectiveHolidayDates(month, workingDays, holidays.map((item) => item.date), leaveCount)).length}</p><p className="text-[11px] text-[var(--color-text-secondary)]">أيام شغل</p></div>
         </div>
       </section>
 
@@ -263,12 +279,11 @@ export default function TargetPage() {
                 aria-pressed={isHoliday}
                 aria-label={`${date}${isHoliday ? " — إجازة" : ""}`}
                 onClick={() => {
-                  setHolidaysConfirmed(true);
-                  setHolidays((current) =>
-                    current.some((item) => item.date === date)
-                      ? current.filter((row) => row.date !== date)
-                      : [...current, { date, note: null }].sort((a, b) => a.date.localeCompare(b.date)),
-                  );
+                  const next = holidays.some((item) => item.date === date)
+                    ? holidays.filter((row) => row.date !== date)
+                    : [...holidays, { date, note: null }].sort((a, b) => a.date.localeCompare(b.date));
+                  setHolidays(next);
+                  setLeaveCount((current) => Math.max(current ?? 0, next.length));
                 }}
                 className={`flex aspect-square items-center justify-center rounded-xl text-sm font-extrabold transition duration-200 hover:scale-[1.04] active:scale-95 ${
                   isHoliday ? "bg-gradient-to-br from-[var(--color-primary-600)] to-[var(--color-primary-500)] text-white shadow-sm" : "border border-[#f3e6dc] bg-[#fff8f1] text-[var(--color-text-primary)]"
@@ -279,7 +294,7 @@ export default function TargetPage() {
             );
           })}
         </div>
-        <p className="mt-3 text-center text-xs text-[var(--color-text-secondary)]">اضغط أي يوم لإضافته أو إلغائه كإجازة</p>
+        <p className="mt-3 text-center text-xs text-[var(--color-text-secondary)]">اختياري: اضغط يوم لتعليمه كإجازة (العدد فوق هو اللي بيتحسب)</p>
       </section>
 
       {error ? <Banner tone="error">❌ {error}</Banner> : null}
@@ -353,6 +368,7 @@ export default function TargetPage() {
       </section>
 
       <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 rounded-[24px] border border-white bg-[var(--color-surface-cream)]/95 p-2 shadow-[0_12px_30px_rgba(100,55,25,0.12)] backdrop-blur-xl lg:bottom-4">
+      {error ? <p role="alert" className="mb-2 rounded-2xl bg-red-50 px-3 py-2 text-xs font-bold leading-5 text-red-700">❌ {error}</p> : null}
       <PrimaryButton type="submit" disabled={saving || (saved && !dirty)}>
         {saving ? "⏳ بنحفظ على السيرفر..." : "💾 احفظ إعدادات الشهر"}
       </PrimaryButton>
