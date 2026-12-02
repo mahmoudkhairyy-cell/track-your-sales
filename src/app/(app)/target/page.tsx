@@ -237,13 +237,13 @@ export default function TargetPage() {
           <p className="text-sm font-black text-[var(--color-text-primary)]">توزيع الأوزان</p>
           <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-[var(--color-surface-cream)]">
             {kpis.filter((k) => k.weight > 0).map((k, i) => (
-              <span key={k.kpiKey} className="tys-bar-seg" style={{ width: `${k.weight}%`, background: ["var(--color-primary-600)", "var(--color-primary-500)", "var(--color-primary-700)", "#e7a06a", "#f2c49f"][i % 5] }} />
+              <span key={k.kpiKey} className="tys-bar-seg" style={{ width: `${k.weight}%`, background: ["var(--c30)", "#5c4a40", "#8a766a", "#b9a99b", "#ddd1c4"][i % 5] }} />
             ))}
           </div>
           <ul className="mt-3 grid grid-cols-2 gap-2 text-xs font-bold text-[var(--color-text-secondary)]">
             {kpis.filter((k) => k.weight > 0).map((k, i) => (
               <li key={k.kpiKey} className="flex items-center gap-2">
-                <span className="h-2.5 w-2.5 rounded-full" style={{ background: ["var(--color-primary-600)", "var(--color-primary-500)", "var(--color-primary-700)", "#e7a06a", "#f2c49f"][i % 5] }} />
+                <span className="h-2.5 w-2.5 rounded-full" style={{ background: ["var(--c30)", "#5c4a40", "#8a766a", "#b9a99b", "#ddd1c4"][i % 5] }} />
                 <span className="truncate">{kpiEmoji(k.kpiKey)} {KPI_CATALOG.find((c) => c.key === k.kpiKey)?.nameEn ?? k.kpiKey}</span>
                 <span className="mr-auto tabular-nums text-[var(--color-text-primary)]">{k.weight}%</span>
               </li>

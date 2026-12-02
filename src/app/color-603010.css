@@ -48,3 +48,37 @@ html body .orn-ring-track,html body .orn-kpi-ring circle:first-child,html body .
 html body .orn-track i{background:var(--c10)!important}
 html body .orn-kpi-foot b{color:var(--c30)!important}
 html body .tys-mobile-nav .tys-mobile-nav-primary,html body .tys-mobile-nav .tys-mobile-nav-primary[aria-current='page'],html body .tys-mobile-nav [aria-current='page'].tys-mobile-nav-primary .tys-mobile-nav-icon{background:linear-gradient(145deg,#ff9635,var(--c10) 70%)!important;color:#fff!important}
+/* باقي الصفحات: الأخضر/البرتقالي الفاتح المتفرق بقى ثانوي هادي. البرتقالي للأزرار الأساسية بس. */
+:root,html[data-theme='light']{
+  --color-primary-700:var(--c30); --color-primary-900:var(--c30);
+  --color-primary-50:var(--c60-soft); --color-primary-100:var(--c30-soft);
+  --color-border:var(--c60-line); --color-surface-cream:var(--c60); --brand-deep:var(--c30);
+  --brand-soft:var(--c60-soft); --brand-cream:var(--c60); --brand-bg:var(--c60); --brand-border:var(--c60-line);
+}
+html[data-theme='dark']{
+  --color-primary-700:var(--c30-ink); --color-primary-900:var(--c30-ink);
+  --color-primary-50:var(--c60-soft); --color-primary-100:var(--c30);
+  --color-border:var(--c60-line); --color-surface-cream:var(--c60-card); --brand-deep:var(--c30-ink);
+  --brand-soft:var(--c60-soft); --brand-cream:var(--c60-card); --brand-bg:var(--c60); --brand-border:var(--c60-line);
+}
+html body :is(.text-orange-800,.text-amber-800,.text-\[\#bd4b0a\],.text-\[\#b84700\],.text-\[\#bd6b39\],.text-\[\#b76a3b\]){color:var(--c30)!important}
+html[data-theme='dark'] body :is(.text-orange-800,.text-amber-800,.text-\[\#bd4b0a\],.text-\[\#b84700\],.text-\[\#bd6b39\],.text-\[\#b76a3b\]){color:var(--c30-ink)!important}
+html body :is(.bg-orange-50,.bg-amber-50,.bg-\[\#fff0e2\],.bg-\[\#fff8f1\],.bg-\[\#fffdfb\]){background-color:var(--c60-soft)!important}
+html body :is(.border-orange-100,.border-\[\#f0d8c5\],.border-\[\#e5b58e\],.border-\[\#f2e4d8\],.border-\[\#f1dfd0\]){border-color:var(--c60-line)!important}
+html body :is(.bg-\[\#bd4b0a\],.border-\[\#bd4b0a\]){background-color:var(--c30)!important;border-color:var(--c30)!important}
+html,html body{scrollbar-color:var(--c30) transparent}
+:root{
+  --color-brand-200:var(--c60-line); --color-brand-surface:var(--c60-soft);
+  --color-brand-ink-strong:var(--c30); --color-brand-ink-soft:var(--c30);
+  --color-orange-50:var(--c60-soft); --color-orange-100:var(--c60-line); --color-orange-800:var(--c30);
+  --color-amber-50:var(--c60-soft); --color-amber-800:var(--c30);
+}
+html[data-theme='dark']{--color-brand-ink-strong:var(--c30-ink); --color-brand-ink-soft:var(--c30-ink); --color-orange-800:var(--c30-ink); --color-amber-800:var(--c30-ink)}
+html body .tys-mobile-nav .tys-mobile-nav-primary{--tw-ring-color:transparent!important;ring:0}
+html body .tys-mobile-nav [aria-current='page'] .tys-mobile-nav-primary{background:linear-gradient(145deg,#ff9635,var(--c10) 70%)!important}
+html body .tys-mobile-nav-primary svg{color:#fff!important}
+html body :is(.bg-\[\#ffeddc\],.bg-\[\#ffe7cc\],.bg-\[\#fff1e4\]){background-color:var(--c30-soft)!important}
+html body .bg-\[\#ffeddc\]{color:var(--c30)!important}
+html body .tys-page :is(input,select,textarea){border-color:var(--c60-line)!important}
+html body .tys-page :is(input,select,textarea):focus{border-color:var(--c10)!important;outline-color:var(--c10)!important}
+html body .tys-page :is(.rounded-full,.rounded-xl)[class*='primary-50'],html body .tys-page span.rounded-full[class*='bg-[#fff']{background:var(--c60-soft)!important;color:var(--c30)!important;border-color:transparent!important}
