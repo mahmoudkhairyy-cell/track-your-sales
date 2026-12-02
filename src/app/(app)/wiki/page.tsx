@@ -457,7 +457,6 @@ export default function WikiPage() {
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <h1 className="text-2xl font-black tracking-tight text-[var(--color-text-primary)] sm:text-3xl">مرجع أورانج</h1>
-                <p className="mt-1 text-[11px] font-bold leading-5 text-[var(--color-primary-700)]">مرجع غير رسمي. راجع أحدث التعليمات المعتمدة قبل تنفيذ أي إجراء.</p>
               </div>
               <span className="orn-ref-book" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H6a3 3 0 0 1-3-3V6a3 3 0 0 1 3-3ZM3 17h16M8 7h7M8 10h7"/></svg></span>
             </div>
