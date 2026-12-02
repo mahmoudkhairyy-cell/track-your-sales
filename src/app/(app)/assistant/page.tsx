@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { TypingDots } from "@/components/motion";
-import { Banner, EmptyState, PrimaryButton, inputClass } from "@/components/ui";
+import { Banner, PrimaryButton, inputClass } from "@/components/ui";
 import { AssistantError, askAssistant } from "@/lib/assistant";
 import { WIZARD_FLOWS, WizardFlowId, WizardState, advanceWizard, detectWizardIntent, startWizard } from "@/lib/wizard";
 import { AssistantAnswerText } from "@/components/assistant-answer";
@@ -11,6 +11,7 @@ import { buildWhatIfAnswer, detectWhatIfIntent, type WhatIfDashboard } from "@/l
 import { QUICK_SRS } from "@/lib/quick-srs";
 import { api } from "@/lib/client";
 import { useMonth } from "@/components/AppShell";
+import { RobotMascot } from "@/components/robot-mascot";
 
 type ChatMessage = {
   id: string;
@@ -139,23 +140,18 @@ export default function AssistantPage() {
   return (
     <div className="tys-page-assistant space-y-5 pb-4">
       <section>
-        <div className="relative overflow-hidden rounded-hero border border-section bg-gradient-to-br from-[#fff8f0] via-white to-[#ffe9d5] p-5 shadow-section">
+        <div className="relative overflow-hidden rounded-hero border border-section bg-gradient-to-br from-[#fff8f0] via-white to-[#ffe9d5] p-3 shadow-section">
           <div className="absolute -left-8 -top-10 h-32 w-32 rounded-full bg-brand-500/10 blur-2xl" />
-          <div className="relative">
-            <div className="mb-2 inline-flex items-center gap-2 rounded-full border border-section-2 bg-white/80 px-3 py-1 text-xs font-extrabold text-brand-ink-soft">
-              <span>🤖</span>
-              <span>قاعدة معلومات أورنچ</span>
+          <div className="relative flex items-center gap-3">
+            <RobotMascot size={36} />
+            <div>
+              <div className="text-[11px] font-extrabold text-brand-ink-soft">قاعدة معلومات أورنچ</div>
+              <h1 className="text-lg font-black tracking-tight text-brand-ink-strong">المساعد</h1>
             </div>
-            <h1 className="text-2xl font-black tracking-tight text-brand-ink-strong">المساعد</h1>
           </div>
         </div>
         <p className="mt-1 text-sm text-ink-2">اسأل عن الباقات والأسعار والعروض والإجراءات، والإجابة من ملفات أورنچ الرسمية.</p>
       </section>
-
-      <Banner tone="warn">
-        متكتبش أي بيانات شخصية للعميل (اسم، رقم تليفون، رقم قومي). النسخة المجانية من Gemini ممكن تستخدم الأسئلة
-        لتحسين منتجات جوجل. الأسعار والعروض عادي.
-      </Banner>
 
       <section className="relative overflow-hidden rounded-hero border border-section bg-gradient-to-br from-white via-white to-brand-surface p-5 shadow-accent ring-1 ring-white">
         <div className="mb-3">
@@ -203,10 +199,6 @@ export default function AssistantPage() {
         </div>
         {messages.length === 0 ? (
           <div className="space-y-4">
-            <EmptyState
-              title="اسأل أي حاجة عن عروض أورنچ"
-              text="مثال: عميل محتار بين باقتين، عايز تعرف سعر راوتر، أو شرط من شروط عرض."
-            />
             <div className="flex flex-wrap gap-2">
               {SUGGESTIONS.map((suggestion, si) => (
                 <button
