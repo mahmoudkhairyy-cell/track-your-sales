@@ -1,0 +1,50 @@
+/* قاعدة الألوان 60/30/10 (شكل فقط).
+   60% أساس: كريمي هادي + كروت بيضا.
+   30% ثانوي: بني غامق دافي (الشريط السفلي، أزرار الشهر، بلوكات الأرقام، الأفاتار).
+   10% تمييز: برتقالي واحد بس (زر + ، العنصر النشط، حلقة/شريط التقدم، رقم الكوميشن). */
+:root,html[data-theme='light']{
+  --c60:#faf6f0; --c60-card:#ffffff; --c60-soft:#f3ede4; --c60-line:#e9e0d4;
+  --c30:#2e2520; --c30-soft:#efe7dc; --c30-ink:#fff7ee;
+  --c10:#ff7900;
+  --orn-bg:var(--c60); --orn-surface:var(--c60-card); --orn-soft:var(--c60-card);
+  --orn-wash:var(--c60-soft); --orn-line:var(--c60-line);
+  --orn-pattern:transparent; --orn-glow:transparent;
+  --orn-ink:#2a2420; --orn-muted:#8a7f74;
+}
+html[data-theme='dark']{
+  --c60:#0d0e10; --c60-card:#191a1e; --c60-soft:#25221f; --c60-line:#322c27;
+  --c30:#3a302a; --c30-soft:#2a2420; --c30-ink:#fff7ee; --c10:#ff7900;
+  --orn-wash:var(--c60-soft); --orn-soft:var(--c60-card); --orn-line:var(--c60-line);
+  --orn-pattern:transparent; --orn-glow:transparent;
+}
+/* أساس: شيل الزخارف البرتقالي */
+html body .orn-monthly:before,html body .orn-kpi:before,html body .orn-monthly:after,html body .orn-kpi:after,
+html body .tys-page section[class*='rounded-']:before,html body .tys-page article[class*='rounded-']:before{display:none!important}
+html body .orn-watermark{display:none!important}
+html body .tys-app-main{background-image:none!important}
+html body .orn-card,html body .orn-daily,html body .orn-monthly,html body .orn-kpi{background:var(--c60-card)!important}
+html body #tys-bold-identity .orn-home .orn-daily{background:var(--c60-card)!important}
+html body .orn-kpi{border-inline-start:1px solid var(--orn-line)!important}
+/* ثانوي 30% */
+html body .orn-month-switch button{background:var(--c30)!important;color:var(--c30-ink)!important;box-shadow:none!important}
+html body .orn-avatar{background:var(--c30)!important;outline:0!important;border-color:var(--c60-soft)!important;box-shadow:none!important}
+html body .orn-daily-tile>strong,html body #tys-bold-identity .orn-home .orn-daily-tile>strong,
+html[data-theme='dark'] body #tys-bold-identity .orn-home .orn-daily-tile>strong{background:var(--c30)!important;color:var(--c30-ink)!important}
+html body .orn-kpi-numbers strong{background:var(--c30)!important;color:var(--c30-ink)!important;box-shadow:none!important}
+html body .orn-kpi-icon{background:var(--c30-soft)!important;color:var(--c30)!important;border-color:transparent!important}
+html[data-theme='dark'] body .orn-kpi-icon{color:var(--c30-ink)!important}
+html body .tys-mobile-nav{background:var(--c30)!important;border-color:transparent!important;box-shadow:0 10px 26px #2e252040!important}
+html body .tys-mobile-nav-link{color:#cdbfb0!important}
+html body .tys-mobile-nav [aria-current='page'] .tys-mobile-nav-icon{background:#ffffff16!important;color:var(--c10)!important}
+html body .tys-mobile-nav [aria-current='page']{color:#fff!important}
+html body .tys-mobile-nav .tys-mobile-nav-primary{outline-color:var(--orn-bg)!important;box-shadow:0 3px 0 6px var(--orn-bg),0 8px 18px #ff790040!important}
+html body .tys-mobile-nav-link span{color:inherit}
+html body .orn-section-title:before{background:var(--c30)!important;box-shadow:none!important}
+html body .orn-pin{border-color:var(--c30)!important}
+html body .orn-daily>div:first-child>span{background:var(--c60-soft)!important;color:var(--c30)!important;border-color:transparent!important}
+html body .orn-status.is-behind{color:var(--c30)!important;background:var(--c60-soft)!important;border-color:transparent!important}
+/* تمييز 10%: برتقالي واحد بس */
+html body .orn-ring-track,html body .orn-kpi-ring circle:first-child,html body .orn-track{stroke:var(--c60-soft);background:var(--c60-soft)}
+html body .orn-track i{background:var(--c10)!important}
+html body .orn-kpi-foot b{color:var(--c30)!important}
+html body .tys-mobile-nav .tys-mobile-nav-primary,html body .tys-mobile-nav .tys-mobile-nav-primary[aria-current='page'],html body .tys-mobile-nav [aria-current='page'].tys-mobile-nav-primary .tys-mobile-nav-icon{background:linear-gradient(145deg,#ff9635,var(--c10) 70%)!important;color:#fff!important}
