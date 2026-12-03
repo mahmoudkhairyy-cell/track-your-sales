@@ -30,23 +30,24 @@ export function cssMs(name: string, fallback: number): number {
 export function usePresence(open: boolean, cssVar: string, fallbackMs: number) {
   const [closing, setClosing] = useState(false);
   const [entered, setEntered] = useState(false);
-  const wasOpen = useRef(false);
-  /* presence بتتغير مع تغيّر open، وده المكان الصح لضبطها */
+  const [prevOpen, setPrevOpen] = useState(open);
+  // ضبط الحالة أثناء الرسم: أول ما open يبقى false بنعلّم closing في نفس الرسم،
+  // عشان العنصر ميتشالش قبل ما حركة القفل تبدأ.
   /* eslint-disable react-hooks/set-state-in-effect */
+  if (prevOpen !== open) {
+    setPrevOpen(open);
+    setClosing(!open);
+  }
   useEffect(() => {
     if (open) {
-      setClosing(false);
-      wasOpen.current = true;
       const id = window.requestAnimationFrame(() => setEntered(true));
       return () => window.cancelAnimationFrame(id);
     }
     setEntered(false);
-    if (!wasOpen.current) return;
-    wasOpen.current = false;
-    setClosing(true);
+    if (!closing) return;
     const id = window.setTimeout(() => setClosing(false), cssMs(cssVar, fallbackMs));
     return () => window.clearTimeout(id);
-  }, [open, cssVar, fallbackMs]);
+  }, [open, closing, cssVar, fallbackMs]);
   /* eslint-enable react-hooks/set-state-in-effect */
   return { render: open || closing, closing, entered };
 }
