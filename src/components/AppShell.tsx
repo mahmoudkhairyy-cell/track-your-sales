@@ -11,7 +11,7 @@ import { managerApi } from "@/lib/cloud";
 import { APP_DISCLAIMER, APP_NAME, AREA_MANAGERS, BRAND_BY, APP_NAME_AR, BRAND_BY_AR, BRANCHES, OUTSIDE_BRANCHES } from "@/lib/constants";
 import { cairoYearMonth, isValidYearMonth, monthLabelAr, shiftYearMonth } from "@/lib/dates";
 import { BookIcon, ChevronIcon, HomeIcon, MoreIcon, PlusIcon, TargetIcon } from "@/components/icons";
-import { ToastProvider, useToast } from "@/components/ui";
+import { ToastProvider, usePresence, useToast } from "@/components/ui";
 import { AppLock } from "@/components/AppLock";
 import { BottomNav } from "@/components/ui/BottomNav";
 import { readTheme, saveTheme, type Theme } from "@/lib/theme";
@@ -591,6 +591,7 @@ function AppFrame({ children, blocked, month }: { children: ReactNode; blocked: 
   const [user, setUser] = useState({ name: "", branch: "" });
   const [theme, setTheme] = useState<Theme>("light");
   const [themeMenuOpen, setThemeMenuOpen] = useState(false);
+  const themeMenu = usePresence(themeMenuOpen, "--dropdown-close-dur", 150);
 
   useEffect(() => {
     queueMicrotask(() => setTheme(readTheme()));
@@ -669,8 +670,8 @@ function AppFrame({ children, blocked, month }: { children: ReactNode; blocked: 
                         >
                           <span aria-hidden="true" className="flex h-6 w-6 overflow-hidden rounded-full ring-1 ring-white/50"><span className="flex w-1/2 items-center justify-center bg-[#342b50] text-[11px]">🌙</span><span className="flex w-1/2 items-center justify-center bg-[#fff0bd] text-[11px]">☀️</span></span>
                         </button>
-                        {themeMenuOpen ? (
-                          <div className="absolute left-0 top-full z-50 mt-2 w-44 rounded-2xl border border-[#f2e4d8] bg-white p-2 text-[#2d2119] shadow-xl" dir="rtl">
+                        {themeMenu.render ? (
+                          <div className={`t-dropdown ${themeMenu.entered && !themeMenu.closing ? "is-open" : ""} ${themeMenu.closing ? "is-closing" : ""} absolute left-0 top-full z-50 mt-2 w-44 rounded-2xl border border-[#f2e4d8] bg-white p-2 text-[#2d2119] shadow-xl`} data-origin="top-right" dir="rtl">
                             {([
                               ["light", "☀️", "فاتح"],
                               ["dark", "🌙", "غامق"],

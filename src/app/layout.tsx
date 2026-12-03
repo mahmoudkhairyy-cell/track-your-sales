@@ -6,6 +6,7 @@ import "./decorated.css";
 import "./manager-polish.css";
 import "./role-orn.css";
 import "../components/motion-kit.css";
+import "../components/transitions-dev.css";
 import { PwaRegister } from "@/components/PwaRegister";
 import { APP_BASE_PATH } from "@/lib/app-config";
 
