@@ -277,3 +277,9 @@
     transition: none !important;
   }
 }
+
+/* الصفحة فيها قاعدة عامة (decorated.css) بتخلي transition-property = transform, opacity
+   على كل العناصر جوه .tys-page، وده بيمنع حركة الطول في الأكورديون.
+   السطرين دول بيرجّعوا الحركة الصح للبانل بس، من غير ما نلمس القاعدة العامة. */
+html body #tys-bold-identity .t-acc .t-acc-panel { transition-property: grid-template-rows !important; }
+html body #tys-bold-identity .t-acc .t-acc-panel-inner { transition-property: opacity, filter !important; }
