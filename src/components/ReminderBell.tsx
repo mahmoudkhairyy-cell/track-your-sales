@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
-import { useToast } from "@/components/ui";
+import { usePresence, useToast } from "@/components/ui";
 import { haptic } from "@/lib/prefs";
 import { APP_BASE_PATH } from "@/lib/app-config";
 import {
@@ -71,6 +71,7 @@ export function ReminderBell({ kpis, remainingDays, paceMessage }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  const panel = usePresence(open, "--dropdown-close-dur", 150);
   // مبدئيًا من غير بادج لحد ما نقرا التخزين، عشان منباوش حاجة غلط لحظة الفتح.
   const [dismissed, setDismissed] = useState(true);
   const [prefs, setPrefs] = useState<ReminderPrefs>(() => parseReminderPrefs(null));
@@ -154,27 +155,28 @@ export function ReminderBell({ kpis, remainingDays, paceMessage }: Props) {
         className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--orn-line)] bg-[var(--color-primary-50)] text-lg shadow-sm transition hover:brightness-95 active:scale-95"
       >
         <span aria-hidden="true">🔔</span>
-        {showBadge ? (
+        <span className="t-badge" data-side="left" data-open={showBadge ? "true" : "false"}>
           <span
-            className="absolute -left-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black leading-none text-white ring-2 ring-[var(--orn-surface)]"
+            className="t-badge-dot flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black leading-none text-white ring-2 ring-[var(--orn-surface)]"
             aria-label={`فاضل ${openCount} مؤشرات على التارجت`}
           >
             {openCount}
           </span>
-        ) : null}
+        </span>
       </button>
 
-      {open
+      {panel.render
         ? createPortal(
             <>
               <button
                 type="button"
                 aria-label="قفل التنبيهات"
-                className="fixed inset-0 z-[55] cursor-default bg-black/25"
+                className={`t-modal-veil ${panel.entered && !panel.closing ? "is-open" : ""} ${panel.closing ? "is-closing" : ""} fixed inset-0 z-[55] cursor-default bg-black/25`}
                 onClick={() => setOpen(false)}
               />
               <div
-                className="fixed inset-x-3 top-16 z-[60] mx-auto max-w-sm rounded-2xl border border-[var(--orn-line)] bg-[var(--orn-surface)] p-4 text-[var(--orn-ink)] shadow-xl"
+                className={`t-dropdown ${panel.entered && !panel.closing ? "is-open" : ""} ${panel.closing ? "is-closing" : ""} fixed inset-x-3 top-16 z-[60] mx-auto max-w-sm rounded-2xl border border-[var(--orn-line)] bg-[var(--orn-surface)] p-4 text-[var(--orn-ink)] shadow-xl`}
+                data-origin="top-right"
                 dir="rtl"
                 role="dialog"
                 aria-label="تذكير التارجت اليومي"

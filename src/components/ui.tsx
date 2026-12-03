@@ -14,6 +14,43 @@ import {
   type ReactNode,
 } from "react";
 
+/** بيقرا مدة الحركة من متغيرات CSS عشان الـ JS يفضل متزامن مع الـ CSS. */
+export function cssMs(name: string, fallback: number): number {
+  if (typeof window === "undefined") return fallback;
+  const raw = window.getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  const value = Number.parseFloat(raw);
+  if (!Number.isFinite(value)) return fallback;
+  return raw.endsWith("ms") || raw === "" ? value : value * 1000;
+}
+
+/**
+ * presence لحركة الخروج: بيفضل مرسوم بعد ما open يبقى false لحد ما حركة القفل تخلص،
+ * وبيرجّع entered عشان كلاس الفتح يتضاف بعد أول إطار (فتح متحرك من أول مرة).
+ */
+export function usePresence(open: boolean, cssVar: string, fallbackMs: number) {
+  const [closing, setClosing] = useState(false);
+  const [entered, setEntered] = useState(false);
+  const wasOpen = useRef(false);
+  /* presence بتتغير مع تغيّر open، وده المكان الصح لضبطها */
+  /* eslint-disable react-hooks/set-state-in-effect */
+  useEffect(() => {
+    if (open) {
+      setClosing(false);
+      wasOpen.current = true;
+      const id = window.requestAnimationFrame(() => setEntered(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+    setEntered(false);
+    if (!wasOpen.current) return;
+    wasOpen.current = false;
+    setClosing(true);
+    const id = window.setTimeout(() => setClosing(false), cssMs(cssVar, fallbackMs));
+    return () => window.clearTimeout(id);
+  }, [open, cssVar, fallbackMs]);
+  /* eslint-enable react-hooks/set-state-in-effect */
+  return { render: open || closing, closing, entered };
+}
+
 export function Spinner({ label = "بيحمّل..." }: { label?: string }) {
   return (
     <div className="flex items-center justify-center gap-3 py-10 text-[#927b69]">
@@ -136,7 +173,7 @@ export const inputClass =
   "min-h-12 w-full rounded-2xl border border-[#f2e4d8] bg-white px-4 text-base text-[#241f1b] shadow-[0_2px_8px_rgba(115,58,20,0.025)] outline-none ring-[#bd4b0a] transition duration-150 placeholder:text-[#b5a69b] focus:border-[#e96812] focus:ring-2 focus:ring-[#e96812]/15";
 
 type ToastAction = { label: string; onClick: () => void };
-type Toast = { id: number; type: "success" | "error" | "info"; text: string; action?: ToastAction };
+type Toast = { id: number; type: "success" | "error" | "info"; text: string; action?: ToastAction; closing?: boolean; open?: boolean };
 
 const ToastContext = createContext<{
   push: (type: Toast["type"], text: string, action?: ToastAction) => void;
@@ -144,16 +181,22 @@ const ToastContext = createContext<{
 
 export function ToastProvider({ children }: { children: ReactNode }) {
   const [toasts, setToasts] = useState<Toast[]>([]);
-  const push = useCallback((type: Toast["type"], text: string, action?: ToastAction) => {
-    const id = Date.now() + Math.random();
-    setToasts((current) => [...current, { id, type, text, action }]);
+  // القفل بيعلّم التوست closing الأول، وبعد ما حركة الخروج تخلص بيتشال من القايمة.
+  const dismiss = useCallback((id: number) => {
+    setToasts((current) => current.map((toast) => (toast.id === id ? { ...toast, closing: true } : toast)));
     window.setTimeout(() => {
       setToasts((current) => current.filter((toast) => toast.id !== id));
-    }, action ? 7000 : 4200);
+    }, cssMs("--toast-close", 250));
   }, []);
-  const dismiss = useCallback((id: number) => {
-    setToasts((current) => current.filter((toast) => toast.id !== id));
-  }, []);
+  const push = useCallback((type: Toast["type"], text: string, action?: ToastAction) => {
+    const id = Date.now() + Math.random();
+    setToasts((current) => [...current, { id, type, text, action, open: false }]);
+    // الفتح بيحصل بعد أول إطار، عشان حركة الدخول تبان بدل ما التوست يظهر فجأة.
+    window.requestAnimationFrame(() => {
+      setToasts((current) => current.map((toast) => (toast.id === id ? { ...toast, open: true } : toast)));
+    });
+    window.setTimeout(() => dismiss(id), action ? 7000 : 4200);
+  }, [dismiss]);
   const value = useMemo(() => ({ push }), [push]);
 
   return (
@@ -163,7 +206,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
         {toasts.map((toast) => (
           <div
             key={toast.id}
-            className={`tys-toast rounded-2xl px-4 py-3 text-sm font-bold shadow-lg ${
+            className={`t-toast ${toast.open && !toast.closing ? "is-open" : ""} rounded-2xl px-4 py-3 text-sm font-bold shadow-lg ${
               toast.type === "success"
                 ? "bg-[#bd4b0a] text-white"
                 : toast.type === "error"
@@ -222,6 +265,7 @@ export function Modal({
   const dialogRef = useRef<HTMLDivElement>(null);
   const overlayRef = useRef<HTMLDivElement>(null);
   const previousFocusRef = useRef<HTMLElement | null>(null);
+  const presence = usePresence(open, "--modal-close-dur", 150);
   // إدارة التركيز داخل النافذة: نقل التركيز عند الفتح، وحصر Tab، وإعادته بعد الإغلاق.
   useEffect(() => {
     if (!open) return;
@@ -305,12 +349,12 @@ export function Modal({
       }
     };
   }, [open]);
-  if (!open) return null;
+  if (!presence.render) return null;
   // بنرسم النافذة على الـ body مباشرة، عشان أي transform في الصفحة ما يحبسهاش جوه المحتوى.
   return createPortal(
-    <div ref={overlayRef} className="tys-fade fixed inset-0 z-[9999] flex items-center justify-center bg-[#4b3024]/45 p-3 backdrop-blur-[3px]">
+    <div ref={overlayRef} className={`t-modal-veil ${presence.entered && !presence.closing ? "is-open" : ""} ${presence.closing ? "is-closing" : ""} fixed inset-0 z-[9999] flex items-center justify-center bg-[#4b3024]/45 p-3 backdrop-blur-[3px]`}>
       <button className="absolute inset-0" aria-label="إغلاق" tabIndex={-1} onClick={onClose} />
-      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className="tys-sheet orn-rich-card relative z-[1] max-h-[min(90dvh,760px)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[28px] border border-[#f1dfd0] bg-white p-5 text-[#38291f] shadow-[0_24px_70px_rgba(77,44,25,0.20)]">
+      <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby={titleId} className={`t-modal ${presence.entered && !presence.closing ? "is-open" : ""} ${presence.closing ? "is-closing" : ""} orn-rich-card relative z-[1] max-h-[min(90dvh,760px)] w-full max-w-lg overflow-y-auto overscroll-contain rounded-[28px] border border-[#f1dfd0] bg-white p-5 text-[#38291f] shadow-[0_24px_70px_rgba(77,44,25,0.20)]`}>
         <div className="mb-4 flex items-start justify-between gap-3">
           <h2 id={titleId} className="text-lg font-extrabold text-neutral-900">{title}</h2>
           <button type="button" onClick={onClose} aria-label="إغلاق" className="min-h-10 min-w-10 rounded-full text-xl text-neutral-500">
