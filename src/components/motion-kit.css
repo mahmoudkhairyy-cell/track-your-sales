@@ -24,3 +24,62 @@
 /* الرئيسية: حركة دخول الصفحة القديمة (tys-page-enter) اتشالت من هنا،
    وبقى الدخول بتاع الهيرو بس (HeroReveal) — من غير حركتين فوق بعض. */
 html body .tys-page.tys-no-enter { animation: none !important; }
+
+/* دخول كروت الرئيسية من فوق لتحت بفارق 50ms (كل كارت بياخد --i بتاعه). */
+.tys-stagger-item {
+  animation: tysStaggerIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 50ms);
+}
+@keyframes tysStaggerIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* مربع الرقم البرتقالي في «المطلوب النهارده» بيتمدّد من 0 لعرضه مع دخول المربع. */
+.orn-daily-tile > strong.tys-box-expand {
+  overflow: hidden;
+  white-space: nowrap;
+  animation: tysBoxExpand 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--i, 0) * 50ms + 60ms);
+}
+@keyframes tysBoxExpand {
+  from { max-width: 0; opacity: 0.35; }
+  to { max-width: 180px; opacity: 1; }
+}
+
+
+/* ترتيب الدخول: كل عنصر بياخد رقمه في data-i */
+.tys-stagger-item[data-i="0"], .orn-daily-tile > strong.tys-box-expand[data-i="0"] { --i: 0; }
+.tys-stagger-item[data-i="1"], .orn-daily-tile > strong.tys-box-expand[data-i="1"] { --i: 1; }
+.tys-stagger-item[data-i="2"], .orn-daily-tile > strong.tys-box-expand[data-i="2"] { --i: 2; }
+.tys-stagger-item[data-i="3"], .orn-daily-tile > strong.tys-box-expand[data-i="3"] { --i: 3; }
+.tys-stagger-item[data-i="4"], .orn-daily-tile > strong.tys-box-expand[data-i="4"] { --i: 4; }
+.tys-stagger-item[data-i="5"], .orn-daily-tile > strong.tys-box-expand[data-i="5"] { --i: 5; }
+.tys-stagger-item[data-i="6"], .orn-daily-tile > strong.tys-box-expand[data-i="6"] { --i: 6; }
+.tys-stagger-item[data-i="7"], .orn-daily-tile > strong.tys-box-expand[data-i="7"] { --i: 7; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tys-stagger-item {
+    animation: tysStaggerFade 150ms ease-out both;
+    animation-delay: 0ms;
+  }
+  @keyframes tysStaggerFade { from { opacity: 0; } to { opacity: 1; } }
+  .orn-daily-tile > strong.tys-box-expand {
+    animation: none !important;
+  }
+}
+
+/* الاسم في التحية: ستارة بتكشف الكلمة حرف حرف من غير ما تفصل الحروف العربية. */
+.tys-letters { display: inline-block; }
+.tys-letters-wipe {
+  display: inline-block;
+  animation: tysLetterWipe 292ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: 60ms;
+}
+@keyframes tysLetterWipe {
+  from { clip-path: var(--wipe-from, inset(0 0 0 100%)); }
+  to { clip-path: inset(0 0 0 0); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tys-letters-wipe { animation: none !important; clip-path: none; }
+}

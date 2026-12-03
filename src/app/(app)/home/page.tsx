@@ -13,7 +13,7 @@ import { useMonth } from "@/components/AppShell";
 import { KpiIcon } from "@/components/KpiIcon";
 import { RobotMascot } from "@/components/robot-mascot";
 import { ReminderBell } from "@/components/ReminderBell";
-import { HeroLine, HeroReveal, TextShimmer } from "@/components/motion-kit";
+import { HeroLetters, HeroLine, HeroReveal, TextShimmer } from "@/components/motion-kit";
 import { CountText, KpiRingSvg, MonthDiamond, TrackFill } from "@/components/motion";
 import { pushReport, readSyncStatus, type SyncStatus } from "@/lib/sync";
 
@@ -139,7 +139,7 @@ export default function HomePage() {
   return (
     <div className="tys-page tys-no-enter orn-home mx-auto flex min-h-screen w-full max-w-6xl translate-y-0 flex-col gap-4 pb-28 opacity-100 transition-all duration-500 ease-out">
       {sync ? (
-        <p className={`text-xs font-bold ${sync.ok ? "text-emerald-700" : "text-red-600"}`} dir="rtl">
+        <p data-i={0} className={`tys-stagger-item text-xs font-bold ${sync.ok ? "text-emerald-700" : "text-red-600"}`} dir="rtl">
           {sync.ok
             ? `☁️ اتبعت للمدير ${new Date(sync.at).toLocaleTimeString("en-US", { timeZone: "Africa/Cairo", hour: "2-digit", minute: "2-digit", hour12: false })}`
             : `⚠️ مااتبعتش للمدير: ${sync.error ?? ""}. `}
@@ -151,14 +151,14 @@ export default function HomePage() {
         </p>
       ) : null}
 
-      <section className="orn-greeting orn-card" dir="rtl">
-        <HeroReveal><HeroLine><h1 dir="ltr">{greeting()} <bdi>{data.profile.name.trim().split(/\s+/)[0]}</bdi></h1></HeroLine><HeroLine><p><span className="orn-pin" /> <bdi>{data.profile.branch}</bdi></p></HeroLine></HeroReveal>
+      <section data-i={1} className="tys-stagger-item orn-greeting orn-card" dir="rtl">
+        <HeroReveal><HeroLine><h1 dir="ltr">{greeting()} <HeroLetters text={data.profile.name.trim().split(/\s+/)[0]} /></h1></HeroLine><HeroLine><p><span className="orn-pin" /> <bdi>{data.profile.branch}</bdi></p></HeroLine></HeroReveal>
         <span className="flex shrink-0 items-center gap-2">
           <ReminderBell kpis={data.kpis} remainingDays={data.work.remaining} paceMessage={data.pace.message} />
           <span className="orn-avatar" aria-hidden="true">{data.profile.name.trim().charAt(0).toUpperCase() || "M"}</span>
         </span>
       </section>
-      <section className="orn-monthly orn-card" aria-label="الأداء الشهري">
+      <section data-i={2} className="tys-stagger-item orn-monthly orn-card" aria-label="الأداء الشهري">
         <div className="orn-month-ring" role="img" aria-label={`إجمالي تحقيق التارجت ${formatPercent(data.overall)}%`}>
           <MonthDiamond value={data.overall} />
           <div className="orn-month-center"><span>إجمالي تحقيق التارجت</span><strong dir="ltr"><CountText value={data.overall} format={formatPercent} ms={1900} delay={150} /><small>%</small></strong></div>
@@ -168,7 +168,7 @@ export default function HomePage() {
       </section>
 
       {/* المطلوب */}
-      <section className="orn-daily orn-card">
+      <section data-i={3} className="tys-stagger-item orn-daily orn-card">
         <div className="mb-3 flex items-center justify-between gap-2">
           <div>
             <h2 className="mt-0.5 text-sm font-extrabold text-[var(--color-text-primary)]">المطلوب النهارده</h2>
@@ -178,15 +178,16 @@ export default function HomePage() {
           </span>
         </div>
         <div className="orn-daily-grid">
-          {data.kpis.filter((k) => k.kpiKey !== "quality" && k.remaining > 0).map((k) => {
+          {data.kpis.filter((k) => k.kpiKey !== "quality" && k.remaining > 0).map((k, idx) => {
             const dailyRequired = data.work.remaining > 0 ? Math.ceil(k.remaining / data.work.remaining) : k.remaining;
             return (
               <div
                 key={k.kpiKey}
-                className="orn-daily-tile"
+                data-i={idx}
+                className="tys-stagger-item orn-daily-tile"
               >
                 <span className="min-w-0 truncate text-[17px] font-extrabold tracking-wide text-orange-800" dir="ltr">{k.kpiKey === "new_orange_cash" ? "Wallets" : k.nameEn}</span>
-                <strong className="shrink-0 rounded-md border border-white bg-orange-50 px-2 py-1 text-base font-black leading-none tabular-nums text-orange-800">
+                <strong data-i={idx} className="tys-box-expand shrink-0 rounded-md border border-white bg-orange-50 px-2 py-1 text-base font-black leading-none tabular-nums text-orange-800">
                   {formatQty(dailyRequired)}
                 </strong>
               </div>
@@ -198,7 +199,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="orn-kpis">
+      <section data-i={4} className="tys-stagger-item orn-kpis">
         <h2 className="orn-section-title">مؤشرات الأداء</h2>
         <div className="orn-kpi-grid">
           {data.kpis.map((kpi, idx) => {
@@ -217,7 +218,8 @@ export default function HomePage() {
 
       {/* المساعد الذكي */}
       <section
-        className="orn-card flex cursor-pointer items-center gap-3 p-4"
+        data-i={5}
+        className="tys-stagger-item orn-card flex cursor-pointer items-center gap-3 p-4"
         role="link"
         tabIndex={0}
         onClick={() => { haptic(); router.push("/assistant"); }}

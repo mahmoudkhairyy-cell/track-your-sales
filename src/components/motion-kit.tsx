@@ -7,7 +7,7 @@
  */
 
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 
 const SPRING = { type: "spring" as const, stiffness: 420, damping: 30, mass: 0.6 };
 
@@ -43,6 +43,28 @@ export function NavMagnify({ children, className = "" }: { children: ReactNode; 
 /** لمعة بتمشي على النص (شيب الحالة: On track / Behind). CSS خالص، من غير JS. */
 export function TextShimmer({ children, className = "" }: { children: ReactNode; className?: string }) {
   return <span className={`tys-shimmer-text ${className}`}>{children}</span>;
+}
+
+/** الاسم في التحية: بيظهر حرف حرف من غير ما يتقطّع.
+ *  العربي مايتقسمش لسبانات (الحروف بتفصل عن بعض)، فبنكشفه بستارة بتتحرك خطوة خطوة:
+ *  steps(عدد الحروف) على 292ms = نفس إحساس 220ms للحرف + 18ms بين الحرف واللي بعده،
+ *  والكلمة نفسها بتفضل موصولة زي ما هي. مع تقليل الحركة بيظهر عادي على طول. */
+export function HeroLetters({ text, className = "" }: { text: string; className?: string }) {
+  const reduce = useReducedMotion();
+  const count = Math.max(1, Array.from(text).length);
+  const rtl = /[\u0600-\u06FF]/.test(text);
+  const from = rtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)";
+  if (reduce) return <bdi className={className}>{text}</bdi>;
+  return (
+    <bdi className={`tys-letters ${className}`}>
+      <span
+        className="tys-letters-wipe"
+        style={{ ["--wipe-from" as string]: from, animationTimingFunction: `steps(${count}, end)` } as CSSProperties}
+      >
+        {text}
+      </span>
+    </bdi>
+  );
 }
 
 /** دخول الهيرو: السطر الأول هو الليد، والسطر اللي بعده بيتبعه بفارق بسيط. */
