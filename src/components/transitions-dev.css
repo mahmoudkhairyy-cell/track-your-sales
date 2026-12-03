@@ -13,8 +13,8 @@
   --duration-slow: 400ms;
   --duration-very-slow: 500ms;
   /* Easings */
-  --ease-smooth-out: cubic-bezier(0.22, 1, 0.36, 1);
-  --ease-in-out: ease-in-out;
+  --ease-smooth-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --ease-out: ease-out;
   --ease-linear: linear;
   --ease-bounce: cubic-bezier(0.34, 1.36, 0.64, 1);
@@ -42,7 +42,7 @@
   --modal-close-dur: 150ms;
   --modal-scale: 0.96;
   --modal-scale-close: 0.96;
-  --modal-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --modal-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .t-modal {
@@ -89,11 +89,11 @@
 
 /* ── 05 menu dropdown ──────────────────────────────────────────── */
 :root {
-  --dropdown-open-dur: 250ms;
+  --dropdown-open-dur: 200ms;
   --dropdown-close-dur: 150ms;
   --dropdown-pre-scale: 0.97;
   --dropdown-closing-scale: 0.99;
-  --dropdown-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --dropdown-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .t-dropdown {
@@ -137,7 +137,7 @@
   --toast-distance: 16px;
   --toast-blur: 2px;
   --toast-scale: 0.97;
-  --toast-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --toast-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .t-toast {
@@ -166,30 +166,32 @@
 
 /* ── 03 notification badge ─────────────────────────────────────── */
 :root {
-  --badge-slide-dur: 260ms;
-  --badge-pop-dur: 500ms;
-  --badge-pop-close-dur: 180ms;
-  --badge-fade-dur: 400ms;
-  --badge-fade-close-dur: 180ms;
+  --badge-slide-dur: 200ms;
+  --badge-pop-dur: 200ms;
+  --badge-pop-close-dur: 150ms;
+  --badge-fade-dur: 200ms;
+  --badge-fade-close-dur: 150ms;
   --badge-blur: 2px;
   --badge-offset-x: -8.2px;
   --badge-offset-y: 12.4px;
-  --badge-slide-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --badge-slide-ease: cubic-bezier(0.23, 1, 0.32, 1);
   --badge-pop-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
   --badge-close-ease: cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-@keyframes t-badge-slide-in {
-  from { transform: translate(var(--badge-offset-x), var(--badge-offset-y)); }
-  to   { transform: translate(0, 0); }
-}
-
+/* البادج بيتحرك بـ transition مش keyframes (يتقطع ويتكمل لو اتفتح وقفل بسرعة)،
+   والظهور من scale(0.6) مش scale(0) — مفيش حاجة بتظهر من العدم. */
 .t-badge {
   position: absolute;
   top: -6px;
   right: -8px;
   pointer-events: none;
   will-change: transform;
+  transform: translate(var(--badge-offset-x), var(--badge-offset-y));
+  transition: transform var(--badge-slide-dur) var(--badge-slide-ease);
+}
+.t-badge[data-open="true"] {
+  transform: translate(0, 0);
 }
 /* البادج بتاع الجرس قاعد على الشمال فوق في واجهة RTL */
 .t-badge[data-side="left"] {
@@ -197,30 +199,27 @@
   left: -4px;
   top: -4px;
 }
-.t-badge[data-open="true"] {
-  animation: t-badge-slide-in var(--badge-slide-dur) var(--badge-slide-ease);
-}
 
 .t-badge-dot {
   display: block;
   transform-origin: center;
+  transform: scale(0.6);
+  opacity: 0;
+  filter: blur(var(--badge-blur));
+  transition:
+    transform var(--badge-pop-close-dur) var(--badge-close-ease),
+    opacity   var(--badge-fade-close-dur) var(--badge-close-ease),
+    filter    var(--badge-pop-close-dur) var(--badge-close-ease);
+  will-change: transform, opacity, filter;
+}
+.t-badge[data-open="true"] .t-badge-dot {
   transform: scale(1);
   opacity: 1;
   filter: blur(0);
   transition:
-    transform var(--badge-pop-dur)  var(--badge-pop-ease),
+    transform var(--badge-pop-dur) var(--badge-pop-ease),
     opacity   var(--badge-fade-dur) var(--badge-pop-ease),
-    filter    var(--badge-pop-dur)  var(--badge-pop-ease);
-  will-change: transform, opacity, filter;
-}
-.t-badge[data-open="false"] .t-badge-dot {
-  transform: scale(0);
-  opacity: 0;
-  filter: blur(var(--badge-blur));
-  transition:
-    transform var(--badge-pop-close-dur)  var(--badge-close-ease),
-    opacity   var(--badge-fade-close-dur) var(--badge-close-ease),
-    filter    var(--badge-pop-close-dur)  var(--badge-close-ease);
+    filter    var(--badge-pop-dur) var(--badge-pop-ease);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -229,10 +228,10 @@
 
 /* ── 21 accordion expand ───────────────────────────────────────── */
 :root {
-  --acc-expand: 250ms;
-  --acc-collapse: 250ms;
-  --acc-chevron: 250ms;
-  --acc-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --acc-expand: 200ms;
+  --acc-collapse: 150ms;
+  --acc-chevron: 200ms;
+  --acc-ease: cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 /* grid-template-rows 0fr → 1fr gives a clean height animation
@@ -283,3 +282,18 @@
    السطرين دول بيرجّعوا الحركة الصح للبانل بس، من غير ما نلمس القاعدة العامة. */
 html body #tys-bold-identity .t-acc .t-acc-panel { transition-property: grid-template-rows !important; }
 html body #tys-bold-identity .t-acc .t-acc-panel-inner { transition-property: opacity, filter !important; }
+
+/* تقليل الحركة: منشيلش كل حاجة، بنشيل الحركة والـ blur ونسيب تلاشي قصير (150ms)
+   عشان الحالة تفضل مفهومة من غير إحساس بالحركة. */
+@media (prefers-reduced-motion: reduce) {
+  .t-modal, .t-dropdown, .t-toast, .t-badge, .t-badge-dot {
+    transform: none !important;
+    filter: none !important;
+    animation: none !important;
+    transition: opacity 150ms ease !important;
+  }
+  .t-modal-veil { transition: opacity 150ms ease !important; }
+  .t-acc-panel { transition: none !important; }
+  .t-acc-panel-inner { filter: none !important; transition: opacity 150ms ease !important; }
+  .t-acc-chevron { transition: none !important; }
+}
