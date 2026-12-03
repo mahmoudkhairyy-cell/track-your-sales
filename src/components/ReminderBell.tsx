@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { usePresence, useToast } from "@/components/ui";
+import { SwapLabel } from "@/components/motion-kit";
 import { haptic } from "@/lib/prefs";
 import { APP_BASE_PATH } from "@/lib/app-config";
 import {
@@ -71,6 +72,7 @@ export function ReminderBell({ kpis, remainingDays, paceMessage }: Props) {
   const router = useRouter();
   const toast = useToast();
   const [open, setOpen] = useState(false);
+  const [bellShake, setBellShake] = useState(0);
   const panel = usePresence(open, "--dropdown-close-dur", 150);
   // مبدئيًا من غير بادج لحد ما نقرا التخزين، عشان منباوش حاجة غلط لحظة الفتح.
   const [dismissed, setDismissed] = useState(true);
@@ -149,18 +151,18 @@ export function ReminderBell({ kpis, remainingDays, paceMessage }: Props) {
     <>
       <button
         type="button"
-        onClick={() => { haptic(); setOpen((value) => !value); }}
+        onClick={() => { haptic(); setBellShake((n) => n + 1); setOpen((value) => !value); }}
         aria-label="تنبيهات التارجت"
         aria-expanded={open}
         className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--orn-line)] bg-[var(--color-primary-50)] text-lg shadow-sm transition hover:brightness-95 active:scale-95"
       >
-        <span aria-hidden="true">🔔</span>
+        <span key={bellShake} className={bellShake > 0 ? "tys-shake-x" : undefined} aria-hidden="true">🔔</span>
         <span className="t-badge" data-side="left" data-open={showBadge ? "true" : "false"}>
           <span
             className="t-badge-dot flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black leading-none text-white ring-2 ring-[var(--orn-surface)]"
             aria-label={`فاضل ${openCount} مؤشرات على التارجت`}
           >
-            {openCount}
+            <SwapLabel text={String(openCount)} />
           </span>
         </span>
       </button>

@@ -66,6 +66,7 @@ const ITEMS = [
 
 export function BottomNav({ month }: BottomNavProps) {
   const pathname = usePathname();
+  const activeIndex = ITEMS.findIndex((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
 
   return (
     <nav
@@ -73,7 +74,11 @@ export function BottomNav({ month }: BottomNavProps) {
       className="tys-mobile-nav fixed inset-x-0 bottom-0 z-50 border-t border-orange-100 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_28px_rgba(115,58,20,0.07)] backdrop-blur-2xl lg:hidden"
       dir="rtl"
     >
-      <div className="grid grid-cols-5">
+      <div className="relative grid grid-cols-5">
+        {/* المؤشر البرتقالي اللي بيزحف بين العناصر بدل ما يقفز */}
+        <span className="tys-nav-pill" aria-hidden="true" style={{ opacity: activeIndex === 2 || activeIndex < 0 ? 0 : 1 }}>
+          <i style={{ transform: `translateX(${-Math.max(0, activeIndex) * 100}%)` }} />
+        </span>
         {ITEMS.map((item) => {
           const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
 
@@ -91,7 +96,7 @@ export function BottomNav({ month }: BottomNavProps) {
                   item.emphasize
                     ? "tys-mobile-nav-primary h-11 w-11 -translate-y-1 rounded-[18px] bg-gradient-to-br from-orange-600 to-orange-400 text-white shadow-[0_7px_18px_rgba(217,104,18,0.24)] ring-4 ring-orange-50"
                     : active
-                      ? "bg-orange-50 text-orange-600"
+                      ? "text-orange-600"
                       : "text-neutral-500"
                 }`}
               >

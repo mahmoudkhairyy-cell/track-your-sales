@@ -7,6 +7,7 @@
  */
 
 import { motion, useReducedMotion, type HTMLMotionProps } from "motion/react";
+import { useEffect, useRef, useState } from "react";
 import type { CSSProperties, ReactNode } from "react";
 
 const SPRING = { type: "spring" as const, stiffness: 420, damping: 30, mass: 0.6 };
@@ -95,6 +96,66 @@ export function HeroLine({ children, className = "" }: { children: ReactNode; cl
         shown: { opacity: 1, y: 0, transition: { duration: 0.32, ease: [0.23, 1, 0.32, 1] } },
       }}
     >
+      {children}
+    </motion.div>
+  );
+}
+
+/** جملة بتظهر كلمة كلمة: كل كلمة تطلع 3px مع تلاشي، والفارق 25ms. الكلمات نفسها ما بتتغيرش. */
+export function WordsReveal({ text, className = "", stagger = 0.025, delay = 0 }: { text: string; className?: string; stagger?: number; delay?: number }) {
+  const reduce = useReducedMotion();
+  if (reduce) return <span className={className}>{text}</span>;
+  const words = text.split(" ");
+  return (
+    <motion.span
+      className={className}
+      initial="hidden"
+      animate="shown"
+      variants={{ hidden: {}, shown: { transition: { staggerChildren: stagger, delayChildren: delay } } }}
+    >
+      {words.map((w, i) => (
+        <motion.span
+          key={`${w}-${i}`}
+          style={{ display: "inline-block" }}
+          variants={{
+            hidden: { opacity: 0, y: 3 },
+            shown: { opacity: 1, y: 0, transition: { duration: 0.24, ease: [0.22, 1, 0.36, 1] } },
+          }}
+        >
+          {w}
+          {i < words.length - 1 ? "\u00A0" : ""}
+        </motion.span>
+      ))}
+    </motion.span>
+  );
+}
+
+/** نص بيتغيّر في نفس المكان (شيبس الحالة مثلًا): القديم يطلع ببلور والجديد يدخل من تحت. */
+export function SwapLabel({ text, className = "" }: { text: string; className?: string }) {
+  const [changing, setChanging] = useState<{ from: string; to: string } | null>(null);
+  const prev = useRef(text);
+  useEffect(() => {
+    if (prev.current === text) return;
+    const from = prev.current;
+    prev.current = text;
+    setChanging({ from, to: text });
+    const id = window.setTimeout(() => setChanging(null), 240);
+    return () => window.clearTimeout(id);
+  }, [text]);
+  if (!changing) return <span className={className}>{text}</span>;
+  return (
+    <span className={`tys-swap ${className}`}>
+      <span className="tys-swap-layer tys-swap-out" aria-hidden="true">{changing.from}</span>
+      <span className="tys-swap-layer tys-swap-in">{changing.to}</span>
+    </span>
+  );
+}
+
+/** ضغطة على أي حاوية (كارت أو مربع): .98 وترجع، من غير أي حركة للمحتوى. */
+export function PressBox({ children, className = "", ...rest }: HTMLMotionProps<"div"> & { children: ReactNode }) {
+  const reduce = useReducedMotion();
+  return (
+    <motion.div className={className} whileTap={reduce ? undefined : { scale: 0.98 }} transition={{ duration: 0.16, ease: [0.23, 1, 0.32, 1] }} {...rest}>
       {children}
     </motion.div>
   );

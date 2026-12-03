@@ -27,26 +27,79 @@ export function useEased(ms = 1500, delay = 0) {
   return t;
 }
 
+/** تدرّج بين قيمة قديمة وجديدة: أول مرة من 0 للمدة الطويلة، وبعد كده من القيمة القديمة للجديدة.
+ *  ده اللي بيخلي الشرايط والدواير تتملي من مكانها بدل ما ترجع صفر كل ما الشهر يتغير. */
+export function useTween(target: number, mountMs = 1300, mountDelay = 0, changeMs = 400) {
+  const [v, setV] = useState(0);
+  const started = useRef(false);
+  const last = useRef(target);
+  const raf = useRef(0);
+  useEffect(() => {
+    const reduce = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const from = started.current ? last.current : 0;
+    const to = target;
+    const dur = started.current ? changeMs : mountMs;
+    const delay = started.current ? 0 : mountDelay;
+    started.current = true;
+    last.current = target;
+    if (reduce) {
+      raf.current = requestAnimationFrame(() => setV(to));
+      return () => cancelAnimationFrame(raf.current);
+    }
+    let start: number | null = null;
+    const step = (ts: number) => {
+      if (start === null) start = ts + delay;
+      const p = Math.min(Math.max((ts - start) / dur, 0), 1);
+      const e = 1 - Math.pow(1 - p, 4);
+      setV(from + (to - from) * e);
+      if (p < 1) raf.current = requestAnimationFrame(step);
+      else setV(to);
+    };
+    raf.current = requestAnimationFrame(step);
+    return () => cancelAnimationFrame(raf.current);
+  }, [target, mountMs, mountDelay, changeMs]);
+  return v;
+}
+
 /** رقم بيعد لحد قيمته. القيمة النهائية بالظبط هي اللي بتتعرض في الآخر. */
-export function CountText({ value, format, ms = 1500, delay = 0 }: { value: number; format: (n: number) => string; ms?: number; delay?: number }) {
+export function CountText({ value, format, ms = 1500, delay = 0, swap = false }: { value: number; format: (n: number) => string; ms?: number; delay?: number; swap?: boolean }) {
   const t = useEased(ms, delay);
+  const prev = useRef(value);
+  const [changing, setChanging] = useState<{ from: number; to: number } | null>(null);
+  useEffect(() => {
+    if (prev.current === value) return;
+    const from = prev.current;
+    prev.current = value;
+    if (!swap) return;
+    setChanging({ from, to: value });
+    const id = window.setTimeout(() => setChanging(null), 240);
+    return () => window.clearTimeout(id);
+  }, [value, swap]);
+  if (changing) {
+    return (
+      <span className="tys-swap">
+        <span className="tys-swap-layer tys-swap-out" aria-hidden="true">{format(changing.from)}</span>
+        <span className="tys-swap-layer tys-swap-in">{format(changing.to)}</span>
+      </span>
+    );
+  }
   const shown = t >= 1 ? value : Number.isInteger(value) ? Math.round(value * t) : Math.round(value * t * 10) / 10;
   return <>{format(shown)}</>;
 }
 
 /** عرض شريط التقدم (نفس الشكل) بيتملّي بالحركة. */
 export function TrackFill({ pct, delay = 0 }: { pct: number; delay?: number }) {
-  const t = useEased(1300, delay);
-  return <i style={{ width: `${pct * t}%` }} />;
+  const shown = useTween(pct, 1300, delay, 400);
+  return <i style={{ width: `${shown}%` }} />;
 }
 
 /** دايرة الـKPI الصغيرة (نفس الـmarkup القديم) بتتملّي بالحركة. */
 export function KpiRingSvg({ pct, delay = 0 }: { pct: number; delay?: number }) {
-  const t = useEased(1300, delay);
+  const shown = useTween(pct, 1300, delay, 400);
   return (
     <svg viewBox="0 0 55 55" aria-hidden="true">
       <circle cx="27.5" cy="27.5" r="24" />
-      <circle className="orn-ring-fill" cx="27.5" cy="27.5" r="24" pathLength="100" strokeDasharray={`${pct * t} 100`} />
+      <circle className="orn-ring-fill" cx="27.5" cy="27.5" r="24" pathLength="100" strokeDasharray={`${shown} 100`} />
     </svg>
   );
 }
@@ -73,7 +126,7 @@ export function MonthDiamond({ value, children }: { value: number; children?: Re
   return (
     <>
       <svg viewBox="0 0 200 200" aria-hidden="true" className={done && value > 0 ? "tys-glow-once" : undefined}>
-        <path className="orn-diamond-track" d="M100 4L196 100L100 196L4 100Z" />
+        <path className="orn-diamond-track" pathLength="100" d="M100 4L196 100L100 196L4 100Z" />
         <path ref={pathRef} className="orn-diamond-fill" d="M100 4L196 100L100 196L4 100Z" pathLength="100" strokeDasharray={`${shown} 100`} />
         <path className="orn-diamond-inner" d="M100 20L180 100L100 180L20 100Z" />
         <path className="orn-diamond-corners" d="M74 4H50L4 50V74 M126 196H150L196 150V126" />
