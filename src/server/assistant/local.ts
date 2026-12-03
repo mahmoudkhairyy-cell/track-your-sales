@@ -74,7 +74,9 @@ function src(table: Table): string {
 const FREEMAX_NUMS = ["52", "80", "115", "175", "230", "345"];
 
 function freemaxAnswer(kb: string, q: string): string | null {
-  if (!/(فري ?ماكس|فري ?مكس|فريماكس|freemax|free max)/.test(q)) return null;
+  // سؤال قسيمة كازيون برقم باقة واضح يدخل حتى لو مفيش كلمة «فري ماكس» في السؤال (مثال: «كازيون 230»).
+  const kzWithPlan = /كازيون|kazyon|kazion/.test(q) && (q.match(/\d{2,3}/g) ?? []).some((n) => FREEMAX_NUMS.includes(n));
+  if (!/(فري ?ماكس|فري ?مكس|فريماكس|freemax|free max)/.test(q) && !kzWithPlan) return null;
   if (/بتتحسب|بيتحسب|يتحسب|بتحسب|احتساب|gas|(^| )ga( |$)/.test(q)) return null;
   const { tables } = parseKB(kb);
   const t = tables.find((x) => x.header[0] === "الباقة" && x.header[1]?.includes("إجمالي سعر الخط"));
@@ -225,23 +227,31 @@ function tahweeshaAnswer(kb: string, q: string): string | null {
     return line ? clean(line.text).replace(/^-\s*/, "") + "\n" + line.section : null;
   }
   if (!/كاش ?باك|cashback|بكام|يساوي|بتساوي|بتجيب|=|(^| )kam( |$)/.test(q)) return null;
-  const n = (q.match(/\d[\d,]*/g) ?? []).map((x) => x.replace(/,/g, ""));
+  const qn = q.replace(/ta7weesha|ta7wesha/g, "tahweesha");
+  const n = (qn.match(/\d[\d,]*/g) ?? []).map((x) => x.replace(/,/g, ""));
   for (const v of n) {
     const row = t.rows.find((r) => r[0].replace(/[^0-9]/g, "") === v);
     if (row) return [`${v} تحويشة = ${row[1]} كاش باك`, "جدول الكاش باك — قسم 3. تحويشة"].join("\n");
+  }
+  // رقم مش شريحة بالظبط: رجّع الشريحة اللي بيقع فيها (أول «بحد أقصى» أكبر منه أو يساويه).
+  for (const v of n) {
+    const num = parseInt(v, 10);
+    if (!Number.isFinite(num)) continue;
+    const tier = t.rows.find((r) => num <= parseInt(r[0].replace(/[^0-9]/g, ""), 10));
+    if (tier) return [`${v} تحويشة بتقع في شريحة «${clean(tier[0])}» = ${tier[1]} كاش باك`, "جدول الكاش باك — قسم 3. تحويشة"].join("\n");
   }
   return null;
 }
 
 function routerAnswer(kb: string, q: string): string | null {
-  if (!/راوتر|router|h168n|td w9960|w9960|h188a|dn8245v|tp ?link|tplink/.test(q)) return null;
+  if (!/راوتر|router|h168n|td w9960|w9960|h188a|dn8245v|tp ?link|tplink|تي بي لينك/.test(q)) return null;
   const { tables } = parseKB(kb);
   const t = tables.find((x) => x.header[1] === "الموديل" && x.header[2]?.includes("السعر شامل الضريبة"));
   if (!t) return null;
   let rows: string[][] = [];
   const models: [RegExp, string][] = [
     [/h168n/, "ZTE ZX H168N"],
-    [/w9960|tp ?link|tplink/, "TP-Link TD-W9960"],
+    [/w9960|tp ?link|tplink|تي بي لينك/, "TP-Link TD-W9960"],
     [/h188a/, "ZTE VDSL H188A"],
     [/dn8245v|huawei|هواوي/, "HUAWEI-VDSL DN8245V"],
   ];
