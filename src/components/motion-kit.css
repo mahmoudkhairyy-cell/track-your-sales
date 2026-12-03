@@ -20,3 +20,7 @@
     -webkit-text-fill-color: currentColor;
   }
 }
+
+/* الرئيسية: حركة دخول الصفحة القديمة (tys-page-enter) اتشالت من هنا،
+   وبقى الدخول بتاع الهيرو بس (HeroReveal) — من غير حركتين فوق بعض. */
+html body .tys-page.tys-no-enter { animation: none !important; }
