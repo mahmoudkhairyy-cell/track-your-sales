@@ -13,6 +13,7 @@ import { useMonth } from "@/components/AppShell";
 import { KpiIcon } from "@/components/KpiIcon";
 import { RobotMascot } from "@/components/robot-mascot";
 import { ReminderBell } from "@/components/ReminderBell";
+import { HeroLine, HeroReveal, TextShimmer } from "@/components/motion-kit";
 import { CountText, KpiRingSvg, MonthDiamond, TrackFill } from "@/components/motion";
 import { pushReport, readSyncStatus, type SyncStatus } from "@/lib/sync";
 
@@ -151,7 +152,7 @@ export default function HomePage() {
       ) : null}
 
       <section className="orn-greeting orn-card" dir="rtl">
-        <div><h1 dir="ltr">{greeting()} <bdi>{data.profile.name.trim().split(/\s+/)[0]}</bdi></h1><p><span className="orn-pin" /> <bdi>{data.profile.branch}</bdi></p></div>
+        <HeroReveal><HeroLine><h1 dir="ltr">{greeting()} <bdi>{data.profile.name.trim().split(/\s+/)[0]}</bdi></h1></HeroLine><HeroLine><p><span className="orn-pin" /> <bdi>{data.profile.branch}</bdi></p></HeroLine></HeroReveal>
         <span className="flex shrink-0 items-center gap-2">
           <ReminderBell kpis={data.kpis} remainingDays={data.work.remaining} paceMessage={data.pace.message} />
           <span className="orn-avatar" aria-hidden="true">{data.profile.name.trim().charAt(0).toUpperCase() || "M"}</span>
@@ -163,7 +164,7 @@ export default function HomePage() {
           <div className="orn-month-center"><span>إجمالي تحقيق التارجت</span><strong dir="ltr"><CountText value={data.overall} format={formatPercent} ms={1900} delay={150} /><small>%</small></strong></div>
         </div>
         <RobotMascot size={54} className="orn-mascot-home" progress={data.overall} greetOnMount />
-        <div className="orn-month-side"><span className={`orn-status ${onTrack === false ? "is-behind" : ""}`}>{onTrack === null ? "مستني بيانات" : onTrack ? "On track" : "Behind"}</span><div className="orn-commission"><p>الكوميشن اللي حققته</p><strong dir="ltr"><CountText value={data.estimatedCommission} format={formatMoney} ms={1900} delay={150} /></strong><small>جنيه</small></div></div>
+        <div className="orn-month-side"><TextShimmer className={`orn-status ${onTrack === false ? "is-behind" : ""}`}>{onTrack === null ? "مستني بيانات" : onTrack ? "On track" : "Behind"}</TextShimmer><div className="orn-commission"><p>الكوميشن اللي حققته</p><strong dir="ltr"><CountText value={data.estimatedCommission} format={formatMoney} ms={1900} delay={150} /></strong><small>جنيه</small></div></div>
       </section>
 
       {/* المطلوب */}

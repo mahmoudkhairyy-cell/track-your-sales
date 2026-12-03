@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { NavMagnify } from "@/components/motion-kit";
 import { usePathname } from "next/navigation";
 
 type BottomNavProps = {
@@ -85,7 +86,7 @@ export function BottomNav({ month }: BottomNavProps) {
                 active ? "text-orange-600" : "text-neutral-500 hover:text-orange-600"
               }`}
             >
-              <span
+              <NavMagnify
                 className={`tys-mobile-nav-icon flex h-9 w-12 items-center justify-center rounded-2xl transition-all ${
                   item.emphasize
                     ? "tys-mobile-nav-primary h-11 w-11 -translate-y-1 rounded-[18px] bg-gradient-to-br from-orange-600 to-orange-400 text-white shadow-[0_7px_18px_rgba(217,104,18,0.24)] ring-4 ring-orange-50"
@@ -95,7 +96,7 @@ export function BottomNav({ month }: BottomNavProps) {
                 }`}
               >
                 {item.icon}
-              </span>
+              </NavMagnify>
               <span>{item.label}</span>
             </Link>
           );

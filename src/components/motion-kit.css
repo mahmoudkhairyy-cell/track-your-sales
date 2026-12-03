@@ -1,0 +1,22 @@
+/* لمعة النص: شريط إضاءة بيمشي على الكلمة. CSS خالص، ومع تقليل الحركة بيرجع لون عادي. */
+.tys-shimmer-text {
+  background-image: linear-gradient(100deg, currentColor 0%, currentColor 38%, rgba(255, 255, 255, 0.92) 50%, currentColor 62%, currentColor 100%);
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: tysShimmerText 3.2s linear infinite;
+}
+@keyframes tysShimmerText {
+  0% { background-position: 120% 0; }
+  100% { background-position: -20% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tys-shimmer-text {
+    animation: none;
+    background-image: none;
+    color: inherit;
+    -webkit-text-fill-color: currentColor;
+  }
+}
