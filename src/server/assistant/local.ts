@@ -76,7 +76,7 @@ const FREEMAX_NUMS = ["52", "80", "115", "175", "230", "345"];
 function freemaxAnswer(kb: string, q: string): string | null {
   // سؤال قسيمة كازيون برقم باقة واضح يدخل حتى لو مفيش كلمة «فري ماكس» في السؤال (مثال: «كازيون 230»).
   const kzWithPlan = /كازيون|kazyon|kazion/.test(q) && (q.match(/\d{2,3}/g) ?? []).some((n) => FREEMAX_NUMS.includes(n));
-  if (!/(فري ?ماكس|فري ?مكس|فريماكس|freemax|free max)/.test(q) && !kzWithPlan) return null;
+  if (!/(فري ?ماكس|فري ?مكس|فريماكس|freemax|free ?max|fr ?max)/.test(q) && !kzWithPlan) return null;
   if (/بتتحسب|بيتحسب|يتحسب|بتحسب|احتساب|gas|(^| )ga( |$)/.test(q)) return null;
   const { tables } = parseKB(kb);
   const t = tables.find((x) => x.header[0] === "الباقة" && x.header[1]?.includes("إجمالي سعر الخط"));
@@ -266,6 +266,34 @@ function routerAnswer(kb: string, q: string): string | null {
   return out.join("\n");
 }
 
+// أسعار باقات Home DSL من جدول قسم 5: رقم الباقة (150/1175/2350...) = صف واحد،
+// رقم السرعة (30/70/100/200/500 ميجا) = كل باقات السرعة دي. أي نية تانية (شكوى، إلغاء، راوتر) = للموديل.
+const DSL_SPEEDS = ["30", "70", "100", "200", "500"];
+
+function dslAnswer(kb: string, q: string): string | null {
+  if (!/(dsl|adsl|دي ?اس ?ال|نت ارضي|نت منزلي|انترنت ارضي|انترنت منزلي|الانترنت المنزلي)/.test(q)) return null;
+  if (/(راوتر|router|موديل|wincash|وين كاش)/.test(q)) return null;
+  if (/(الغاء|الغي|يلغي|انهاء|فسخ|غرامه|رسوم|جديد|تعاقد|تغيير|نقل|ريلوكيشن|مش شغال|بايظ|مشكله|بطيء|بطيئ|واقف|فصل|مقطوع|شكوي|شكوى|اعتراض|ترقيه|ترقي|نقاط|نقطه|خصم|قسيمه|بونص)/.test(q)) return null;
+  if (!/(بكام|بكم|سعر|اسعار|price|اشتراك|تكلفه|قيمه|(^| )كام( |$))/.test(q)) return null;
+  const { tables } = parseKB(kb);
+  const t = tables.find((x) => /^Home DSL /.test(x.rows[0]?.[0] ?? "") && x.header[1]?.includes("السرعة"));
+  if (!t) return null;
+  const rows = t.rows.filter((r) => /^Home DSL \d{3,4}$/.test(r[0] ?? ""));
+  if (rows.length === 0) return null;
+  const nums: string[] = q.match(/\d{2,4}/g) ?? [];
+  const one = rows.find((r) => nums.includes(r[0].replace("Home DSL ", "")));
+  if (one) {
+    return [`باقة ${one[0]}`, `السرعة: ${one[1]}`, `السعة الشهرية: ${one[2]}`, `السعر الشهري: ${one[3]}`, t.section].join("\n");
+  }
+  const speed = nums.find((n) => DSL_SPEEDS.includes(n));
+  const list = speed ? rows.filter((r) => (r[1] ?? "").startsWith(speed + " ")) : rows;
+  if (list.length === 0) return null;
+  const out = speed ? [`باقات Home DSL بسرعة ${speed} ميجا:`] : [`باقات Home DSL الحالية (${rows.length} باقة):`];
+  for (const r of list) out.push(`- ${r[0]} — ${r[1]} — ${r[2]} — ${r[3]}`);
+  out.push(t.section);
+  return out.join("\n");
+}
+
 function blockAnswer(kb: string, q: string): string | null {
   if (!/(بلوك|ايقاف|موقوف|محفظه|block|suspend|فوري|فوري)/.test(q)) return null;
   const { tables } = parseKB(kb);
@@ -319,7 +347,7 @@ function specialAnswer(kb: string, q: string): string | null {
     const l = lines.find((x) => x.text.includes("أسر الشهداء"));
     return l ? clean(l.text).replace(/^-\s*/, "") + "\n" + l.section : null;
   }
-  if (/همم|احتياجات خاصه/.test(q)) {
+  if (/همم|احتياج/.test(q)) {
     const l = lines.find((x) => x.text.includes("ذوو الهمم"));
     return l ? clean(l.text).replace(/^-\s*/, "") + "\n" + l.section : null;
   }
@@ -683,13 +711,14 @@ export function localAnswer(kb: string, question: string, fixed: Fixed[] = []): 
     ["premier", premierAnswer],
     ["tahweesha", tahweeshaAnswer],
     ["router", routerAnswer],
+    ["dsl", dslAnswer],
     ["block", blockAnswer],
     ["taqseet", taqseetAnswer],
     ["special", specialAnswer],
     ["kpi-weight", kpiWeightAnswer],
   ];
   for (const [kind, fn] of steps) {
-    if (PROBLEM.test(q) && ["freemax", "premier", "tahweesha", "router", "taqseet", "special", "kpi-weight", "block"].includes(kind)) continue;
+    if (PROBLEM.test(q) && ["freemax", "premier", "tahweesha", "router", "dsl", "taqseet", "special", "kpi-weight", "block"].includes(kind)) continue;
     const a = fn(kb, q);
     if (a) return { answer: a, kind };
   }
