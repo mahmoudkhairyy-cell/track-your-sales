@@ -470,7 +470,22 @@ function codeLookup(kb: string, q: string): string | null {
       if (new RegExp(`(^|[^0-9])${code}([^0-9]|$)`).test(r[0]) && tb.header.length === 2) return `${r[0]}\n${r[1]}\n${tb.section}`;
     }
   }
-  return null;
+  // كود مش في الجداول القصيرة: ندوّر في جداول الأكواد الكاملة (كود | النوع | المنطقة | الوصف).
+  // الكود اللي ليه أكتر من معنى بنعرض صفوفه كلها (حد أقصى 4)، وأكتر من كده = غامض ويروح للموديل.
+  const rows: string[][] = [];
+  let section = "";
+  for (const tb of tables) {
+    if (tb.header[0] !== "الكود" || tb.header.length < 4) continue;
+    for (const r of tb.rows) {
+      if ((r[0] ?? "").trim() !== code) continue;
+      if (!section) section = tb.section;
+      rows.push(r);
+    }
+  }
+  if (rows.length === 0 || rows.length > 4) return null;
+  const lines = rows.map((r) => `${r[1]} — ${r[2]}${r[3] ? ": " + clean(r[3]).slice(0, 160) : ""}`);
+  const uniq = [...new Set(lines)];
+  return [`SR ${code}`, ...uniq, section].join("\n");
 }
 
 // بحث عن كود SR من وصف الطلب (قسم 16 من القاعدة): بنطابق كلمات السؤال مع عمود «المنطقة» في جداول الأكواد.
