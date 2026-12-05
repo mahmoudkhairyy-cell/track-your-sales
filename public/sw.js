@@ -1,4 +1,4 @@
-const CACHE = "tys-v108-motion";
+const CACHE = "tys-v109-light";
 const APP_HOME = "/track-your-sales/home/";
 const IMMUTABLE = /\/_next\/static\//;
 // تطبيقات الأدوار الأخرى تحت نفس الدومين (تيم ليدر/مدير فرع/مدير منطقة) ليها SW خاص بكل منها

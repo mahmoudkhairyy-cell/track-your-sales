@@ -42,13 +42,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="ar" dir="rtl" suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: "try{var t=localStorage.getItem('tys.theme');var d=t==='dark'||t==='aurora-dark'||t==='space';if(d)document.documentElement.setAttribute('data-theme','dark')}catch(e){}" }} />
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="" />
+        {/* الخطوط كلها محلية: ملف Cairo المتغير هو اللي بيرسم التطبيق فعليًا (TysCairo)،
+            وخطوط جوجل القديمة (Mada / Noto Naskh / Cairo) مكانتش بتتحمّل خالص في أي صفحة،
+            فشيلناها مع اتصالين خارجيين كانوا بيتفتحوا مع كل فتحة للتطبيق. */}
         <link rel="preload" href={`${APP_BASE_PATH}/fonts/1-cairo-arabic-variable.woff2`} as="font" type="font/woff2" crossOrigin="" />
-        {/* خطوط جوجل بتتحمل من غير ما تقفل رسم الصفحة (كانت بتأخر أول ظهور على النت الضعيف) */}
-        <link href="https://fonts.googleapis.com/css2?family=Mada:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@500;700&family=Cairo:wght@500;700;900&display=swap" rel="stylesheet" media="print" data-tys-fonts="1" />
-        <script dangerouslySetInnerHTML={{ __html: "(function(){var l=document.querySelector('link[data-tys-fonts]');if(!l)return;function on(){l.media='all'}if(l.sheet){on()}else{l.addEventListener('load',on);setTimeout(on,3000)}})();" }} />
-        <noscript><link href="https://fonts.googleapis.com/css2?family=Mada:wght@400;500;700;800&family=Noto+Naskh+Arabic:wght@500;700&family=Cairo:wght@500;700;900&display=swap" rel="stylesheet" /></noscript>
         <link rel="icon" href={`${APP_BASE_PATH}/logo-mark.png`} type="image/png" />
         <link rel="apple-touch-icon" href={`${APP_BASE_PATH}/app-icon-emp-192-v2.png`} />
         <meta name="apple-mobile-web-app-capable" content="yes" />

@@ -78,6 +78,15 @@ function MonthSwitcher() {
 }
 
 function NavLinks({ pathname, month }: { pathname: string; month: string }) {
+  const router = useRouter();
+  // التحميل المسبق للصفحة يحصل وقت ما المستخدم يقف أو يلمس الرابط، مش كله مع أول فتحة للتطبيق.
+  const warm = (href: string) => {
+    try {
+      router.prefetch(href);
+    } catch {
+      // الضغط على الرابط هيحمّل الصفحة عادي لو الـ prefetch مش متاح.
+    }
+  };
   return (
     <>
       {NAV.map((item) => {
@@ -87,6 +96,10 @@ function NavLinks({ pathname, month }: { pathname: string; month: string }) {
           <Link
             key={item.href}
             href={`${item.href}?month=${month}`}
+            prefetch={false}
+            onTouchStart={() => warm(item.href)}
+            onMouseEnter={() => warm(item.href)}
+            onFocus={() => warm(item.href)}
             aria-current={active ? "page" : undefined}
             className={`tys-desktop-nav-link relative flex min-h-12 items-center gap-3 rounded-2xl px-3 text-sm font-bold transition ${
               active ? "tys-desktop-nav-link-active bg-gradient-to-l from-[#fff0e2] to-[#fff8f1] text-[#bd4b0a] shadow-[inset_0_0_0_1px_rgba(233,104,18,0.08)]" : "text-[#88796e] hover:bg-[#fff8f1] hover:text-[#bd4b0a]"
@@ -404,7 +417,7 @@ function TargetGate({ month }: { month: string }) {
       <div className="text-4xl">🎯</div>
       <h2 className="mt-2 text-lg font-black">لازم تدخل تارجت الشهر الأول</h2>
       <p className="mt-1 text-sm text-[#88796e]">ادخل التارجت والأوزان واحفظها، وبعدها التطبيق هيفتح عادي.</p>
-      <Link href={`/target?month=${month}`} className="mt-5 inline-block rounded-2xl bg-gradient-to-br from-[#e96812] to-[#ff9d38] px-6 py-3 font-extrabold text-white shadow-sm">
+      <Link href={`/target?month=${month}`} prefetch={false} className="mt-5 inline-block rounded-2xl bg-gradient-to-br from-[#e96812] to-[#ff9d38] px-6 py-3 font-extrabold text-white shadow-sm">
         ادخل التارجت
       </Link>
     </div>
@@ -490,7 +503,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     queueMicrotask(() => {
       if (!cancelled) setSplash(true);
     });
-    const timer = setTimeout(() => setSplash(false), 1500);
+    const timer = setTimeout(() => setSplash(false), 900);
     return () => {
       cancelled = true;
       clearTimeout(timer);
@@ -505,8 +518,22 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   // ارفع أحدث لقطة محفوظة عند فتح مساحة العمل؛ ده يضمن مزامنة البيانات القديمة
   // حتى لو اتسجلت قبل تفعيل المزامنة أو قبل تثبيت مستمع أحداث الحفظ.
+  // الطلب بيستنى لحد ما المتصفح يخلص رسم أول شاشة، عشان ما يزاحمش تحميل التطبيق على نت ضعيف.
   useEffect(() => {
-    void pushReport();
+    let cancelled = false;
+    const run = () => {
+      if (!cancelled) void pushReport();
+    };
+    const w = window as unknown as {
+      requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+    const handle = typeof w.requestIdleCallback === "function" ? w.requestIdleCallback(run, { timeout: 4000 }) : window.setTimeout(run, 3000);
+    return () => {
+      cancelled = true;
+      if (typeof w.requestIdleCallback === "function" && typeof w.cancelIdleCallback === "function") w.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+    };
   }, []);
 
   // المزامنة في الخلفية بعد تغيّر البيانات أو رجوع الإنترنت.
@@ -621,7 +648,7 @@ function AppFrame({ children, blocked, month }: { children: ReactNode; blocked: 
           <div className="mx-auto flex min-h-screen max-w-7xl">
             <aside className="tys-sidebar sticky top-0 hidden h-screen w-[276px] shrink-0 flex-col border-l border-[#f1dfd0] bg-[#fffaf5] p-5 lg:flex">
               <div className="flex items-center gap-3 rounded-[24px] border border-[#f4dfcd] bg-white p-3 shadow-[0_12px_28px_rgba(126,65,24,0.06)]">
-                <img src="/track-your-sales/logo-mark.png" alt="" className="h-12 w-12 shrink-0 object-contain" />
+                <img src="/track-your-sales/logo-mark-96.webp" alt="" className="h-12 w-12 shrink-0 object-contain" />
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-black text-[#2d2119]" dir="ltr">{APP_NAME_AR}</p>
                   <p className="mt-1 text-[11px] font-bold text-[#b76a3b]">مساحة عملك لمتابعة الأداء</p>
@@ -647,7 +674,7 @@ function AppFrame({ children, blocked, month }: { children: ReactNode; blocked: 
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
                   <div className="orn-mobile-brand flex min-w-0 items-center gap-3 lg:hidden">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-[0_4px_12px_rgba(217,104,18,0.12)] ring-1 ring-[#f2e4d8]">
-                      <img src="/track-your-sales/logo-mark.png" alt="" className="h-9 w-9 object-contain" />
+                      <img src="/track-your-sales/logo-mark-96.webp" alt="" className="h-9 w-9 object-contain" />
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-black text-white" dir="ltr">{APP_NAME_AR}</p>

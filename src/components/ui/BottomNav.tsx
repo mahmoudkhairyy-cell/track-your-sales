@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { NavMagnify } from "@/components/motion-kit";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 type BottomNavProps = {
   month: string;
@@ -66,7 +66,16 @@ const ITEMS = [
 
 export function BottomNav({ month }: BottomNavProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const activeIndex = ITEMS.findIndex((item) => pathname === item.href || pathname.startsWith(`${item.href}/`));
+  // التحميل المسبق بيبدأ بس لما المستخدم يلمس/يقف على التاب، مش لكل الصفحات مع أول فتحة للتطبيق.
+  const warm = (href: string) => {
+    try {
+      router.prefetch(href);
+    } catch {
+      // لو مفيش نت أو الـ router مش جاهز، الضغط على التاب هيحمّل الصفحة عادي.
+    }
+  };
 
   return (
     <nav
@@ -86,6 +95,10 @@ export function BottomNav({ month }: BottomNavProps) {
             <Link
               key={item.href}
               href={`${item.href}?month=${month}`}
+              prefetch={false}
+              onTouchStart={() => warm(item.href)}
+              onMouseEnter={() => warm(item.href)}
+              onFocus={() => warm(item.href)}
               aria-current={active ? "page" : undefined}
               className={`tys-mobile-nav-link relative flex min-h-[68px] flex-col items-center justify-center gap-1.5 px-1 pt-1 text-[10px] font-extrabold transition-colors ${
                 active ? "text-orange-600" : "text-neutral-500 hover:text-orange-600"
