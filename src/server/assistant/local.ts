@@ -281,11 +281,15 @@ function dslAnswer(kb: string, q: string): string | null {
   const rows = t.rows.filter((r) => /^Home DSL \d{3,4}$/.test(r[0] ?? ""));
   if (rows.length === 0) return null;
   const nums: string[] = q.match(/\d{2,4}/g) ?? [];
+  const speed = nums.find((n) => DSL_SPEEDS.includes(n));
+  // «ميجا» في السؤال معناها سؤال سرعة: لو مفيش سرعة معروفة نسيبه للموديل، حتى لو الرقم بيطابق رقم باقة
+  if (/ميجا/.test(q) && !speed) return null;
   const one = rows.find((r) => nums.includes(r[0].replace("Home DSL ", "")));
   if (one) {
     return [`باقة ${one[0]}`, `السرعة: ${one[1]}`, `السعة الشهرية: ${one[2]}`, `السعر الشهري: ${one[3]}`, t.section].join("\n");
   }
-  const speed = nums.find((n) => DSL_SPEEDS.includes(n));
+  // رقم في السؤال مش باقة معروفة ولا سرعة معروفة = السؤال مش واضح، نسيبه للموديل
+  if (nums.length > 0 && !speed) return null;
   const list = speed ? rows.filter((r) => (r[1] ?? "").startsWith(speed + " ")) : rows;
   if (list.length === 0) return null;
   const out = speed ? [`باقات Home DSL بسرعة ${speed} ميجا:`] : [`باقات Home DSL الحالية (${rows.length} باقة):`];
