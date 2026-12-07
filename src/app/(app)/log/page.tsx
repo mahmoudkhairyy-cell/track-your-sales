@@ -5,7 +5,6 @@ import { KPI_CATALOG, type KpiKey, unitEn } from "@/lib/constants";
 import { cairoISODate, cairoYearMonth, monthLabelAr } from "@/lib/dates";
 import { haptic } from "@/lib/prefs";
 import { Bounce } from "@/components/motion";
-import { Odometer } from "@/components/motion-kit";
 import { Banner, SaveButton, inputClass, useToast } from "@/components/ui";
 import { ApiError, api } from "@/lib/client";
 import { useMonth } from "@/components/AppShell";
@@ -228,7 +227,7 @@ export default function LogPage() {
               <h2 className="mt-0.5 text-sm font-extrabold text-[var(--color-text-primary)]">الديلي المطلوب</h2>
             </div>
             <span className="shrink-0 rounded-full bg-[var(--color-primary-50)] px-2.5 py-1 text-[11px] font-extrabold text-[var(--color-primary-700)]">
-              فاضل <Odometer text={formatQty(workLeft)} /> يوم عمل
+              فاضل {formatQty(workLeft)} يوم عمل
             </span>
           </div>
           {dailyItems.length > 0 ? (
@@ -239,7 +238,7 @@ export default function LogPage() {
                     {KPI_CATALOG.find((i) => i.key === k.kpiKey)?.nameEn ?? k.kpiKey}
                   </span>
                   <strong className="shrink-0 text-sm font-black tabular-nums text-[var(--color-primary-700)]">
-                    <Odometer text={formatQty(workLeft > 0 ? Math.ceil(k.remaining / workLeft) : k.remaining)} />
+                    {formatQty(workLeft > 0 ? Math.ceil(k.remaining / workLeft) : k.remaining)}
                   </strong>
                 </div>
               ))}

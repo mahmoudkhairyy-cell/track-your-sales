@@ -2,12 +2,10 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import "./motion.css";
-import { Odometer } from "./motion-kit";
 
 /** رقم بيظهر بقيمته النهائية على طول. لو swap، أي تغيير بعد كده بيتزحلق بالأودومتر.
  *  العدّ التصاعدي القديم اتشال: كان بيعيد رسم الصفحة كل فريم ويخلي الفتح تقيل على الموبايل القديم. */
-export function CountText({ value, format, swap = false }: { value: number; format: (n: number) => string; ms?: number; delay?: number; swap?: boolean }) {
-  if (swap) return <Odometer text={format(value)} />;
+export function CountText({ value, format }: { value: number; format: (n: number) => string; ms?: number; delay?: number; swap?: boolean }) {
   return <>{format(value)}</>;
 }
 
