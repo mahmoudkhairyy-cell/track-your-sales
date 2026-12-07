@@ -13,7 +13,7 @@ import {
   PrimaryButton,
   SecondaryButton,
   PageSkeleton,
-  ListSkeleton,
+  Spinner,
   FluentChevron,
   FluentDetails,
   inputClass,
@@ -1136,7 +1136,7 @@ export default function WikiPage() {
           >
             إضافة ملاحظة
           </PrimaryButton>
-          {loadingNotes ? <ListSkeleton label="بيحمّل ملاحظاتك..." rows={3} /> : null}
+          {loadingNotes ? <Spinner label="بيحمّل ملاحظاتك..." /> : null}
           {!loadingNotes && notesError ? (
             <div className="space-y-2">
               <Banner tone="error">❌ {notesError}</Banner>

@@ -61,22 +61,6 @@ export function Spinner({ label = "بيحمّل..." }: { label?: string }) {
   );
 }
 
-/** هيكل تحميل للملاحظات: كروت بنفس شكل الملاحظة بدل الدوّارة. */
-export function ListSkeleton({ label = "بيحمّل...", rows = 3 }: { label?: string; rows?: number }) {
-  return (
-    <div className="space-y-3" role="status" aria-label={label}>
-      {Array.from({ length: rows }, (_, i) => (
-        <div key={i} className="rounded-[20px] border border-white bg-white p-4">
-          <div className="skeleton-bone h-4 w-2/5 rounded-full" />
-          <div className="skeleton-bone mt-3 h-3 w-full rounded-full" />
-          <div className="skeleton-bone mt-2 h-3 w-3/4 rounded-full" />
-        </div>
-      ))}
-      <span className="sr-only">{label}</span>
-    </div>
-  );
-}
-
 export function PageSkeleton({ label = "بيحمّل...", rows = 3 }: { label?: string; rows?: number }) {
   return (
     <div className="tys-page flex flex-col gap-4" role="status" aria-busy="true" aria-live="polite">
@@ -149,71 +133,6 @@ export function PrimaryButton({
     >
       {children}
     </button>
-  );
-}
-
-/** زرار حفظ: كلمته -> دوّارة -> علامة صح خضرا -> يرجع لكلمته. من غير مكتبات. */
-export function SaveButton({
-  pending,
-  failed = false,
-  idleLabel,
-  busyLabel = "بنحفظ",
-  doneLabel = "اتحفظ",
-  className = "",
-  disabled,
-  ...props
-}: Omit<ButtonHTMLAttributes<HTMLButtonElement>, "children"> & {
-  pending: boolean;
-  failed?: boolean;
-  idleLabel: ReactNode;
-  busyLabel?: string;
-  doneLabel?: string;
-}) {
-  const [phase, setPhase] = useState<"idle" | "busy" | "done">("idle");
-  const was = useRef(false);
-  const startedAt = useRef(0);
-  const failedRef = useRef(failed);
-  useEffect(() => { failedRef.current = failed; }, [failed]);
-  /* eslint-disable react-hooks/set-state-in-effect */
-  useEffect(() => {
-    if (pending) {
-      was.current = true;
-      startedAt.current = Date.now();
-      setPhase("busy");
-      return;
-    }
-    if (!was.current) return;
-    was.current = false;
-    if (failedRef.current) { setPhase("idle"); return; }
-    // الحفظ المحلي بيخلص في لحظة: بنسيب الدوّارة 500ms على الأقل عشان العين تلحقها.
-    const wait = Math.max(0, 500 - (Date.now() - startedAt.current));
-    let back = 0;
-    const toDone = window.setTimeout(() => {
-      setPhase("done");
-      back = window.setTimeout(() => setPhase("idle"), 1300);
-    }, wait);
-    return () => { window.clearTimeout(toDone); window.clearTimeout(back); };
-  }, [pending]);
-  /* eslint-enable react-hooks/set-state-in-effect */
-  return (
-    <PrimaryButton
-      {...props}
-      disabled={disabled || phase !== "idle"}
-      data-phase={phase}
-      aria-busy={phase === "busy"}
-      className={`tys-sb ${className}`}
-    >
-      <span className="tys-sb-slot tys-sb-idle">{idleLabel}</span>
-      <span className="tys-sb-slot tys-sb-busy" aria-hidden={phase !== "busy"}>
-        <i className="tys-sb-spin" aria-hidden="true" />
-        <span>{busyLabel}</span>
-      </span>
-      <span className="tys-sb-slot tys-sb-done" aria-hidden={phase !== "done"}>
-        <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" /></svg>
-        <span>{doneLabel}</span>
-      </span>
-      <span className="sr-only" role="status">{phase === "done" ? doneLabel : ""}</span>
-    </PrimaryButton>
   );
 }
 
