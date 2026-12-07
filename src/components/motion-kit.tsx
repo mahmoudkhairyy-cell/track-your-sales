@@ -160,24 +160,3 @@ export function PressBox({ children, className = "", ...rest }: HTMLMotionProps<
     </motion.div>
   );
 }
-
-/** عدّاد أودومتر: كل رقم عمود 0-9 بيتزحلق للرقم الجديد. أول عرض من غير حركة، والحركة بس لما القيمة تتغير. */
-export function Odometer({ text, className = "" }: { text: string; className?: string }) {
-  const chars = Array.from(text);
-  const n = chars.length;
-  return (
-    <span className={`tys-odo ${className}`} dir="ltr" role="text" aria-label={text}>
-      {chars.map((c, i) => {
-        const key = n - i;
-        if (c < "0" || c > "9") return <span key={key} className="tys-odo-sym" aria-hidden="true">{c}</span>;
-        return (
-          <span key={key} className="tys-odo-digit" aria-hidden="true" style={{ ["--d" as string]: Number(c), ["--i" as string]: n - i }}>
-            <span className="tys-odo-col">
-              {"0123456789".split("").map((d) => <span key={d}>{d}</span>)}
-            </span>
-          </span>
-        );
-      })}
-    </span>
-  );
-}

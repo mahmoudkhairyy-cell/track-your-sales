@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { usePresence, useToast } from "@/components/ui";
-import { Odometer } from "@/components/motion-kit";
 import { haptic } from "@/lib/prefs";
 import { APP_BASE_PATH } from "@/lib/app-config";
 import {
@@ -168,7 +167,7 @@ export function ReminderBell({ kpis, remainingDays, paceMessage }: Props) {
             className="t-badge-dot flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black leading-none text-white ring-2 ring-[var(--orn-surface)]"
             aria-label={`فاضل ${openCount} مؤشرات على التارجت`}
           >
-            <Odometer text={String(openCount)} />
+            {openCount}
           </span>
         </span>
       </button>
