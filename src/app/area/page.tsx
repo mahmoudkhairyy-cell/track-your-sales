@@ -3,7 +3,6 @@
 import { FormEvent, useEffect, useRef, useState } from "react";
 import { useHistoryView } from "@/lib/use-history-view";
 import { managerApi } from "@/lib/cloud";
-import { FluentChevron } from "@/components/ui";
 import { BRANCHES, KPI_CATALOG, displayKpiName } from "@/lib/constants";
 import { cairoISODate, cairoYearMonth } from "@/lib/dates";
 import { OrnGreeting, OrnTopRow } from "@/components/RoleHome";
@@ -520,7 +519,7 @@ export default function ManagerPage() {
           </div>
           <div className="flex items-center gap-2">
             <p className="text-2xl font-black text-[var(--color-primary-700)] tabular-nums">{percent}%</p>
-            <span className="t-acc" data-open={open ? "true" : "false"}><FluentChevron className="text-[var(--color-text-secondary)]" /></span>
+            <span className="text-[var(--color-text-secondary)]">{open ? "▲" : "▼"}</span>
           </div>
         </button>
 

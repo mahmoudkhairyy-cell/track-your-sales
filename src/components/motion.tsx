@@ -2,7 +2,6 @@
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import "./motion.css";
-import { Odometer } from "./motion-kit";
 
 /** حركة فقط: بتحسب تقدم 0→1 بـ easeOutQuart. لو الجهاز طالب تقليل الحركة، النتيجة النهائية فورًا. */
 export function useEased(ms = 1500, delay = 0) {
@@ -65,8 +64,25 @@ export function useTween(target: number, mountMs = 1300, mountDelay = 0, changeM
 /** رقم بيعد لحد قيمته. القيمة النهائية بالظبط هي اللي بتتعرض في الآخر. */
 export function CountText({ value, format, ms = 1500, delay = 0, swap = false }: { value: number; format: (n: number) => string; ms?: number; delay?: number; swap?: boolean }) {
   const t = useEased(ms, delay);
-  // بعد ما العدّ الأول يخلص: أي تغيير في القيمة بيتزحلق بالأودومتر بدل ما الرقم يتبدّل فجأة.
-  if (swap && t >= 1) return <Odometer text={format(value)} />;
+  const prev = useRef(value);
+  const [changing, setChanging] = useState<{ from: number; to: number } | null>(null);
+  useEffect(() => {
+    if (prev.current === value) return;
+    const from = prev.current;
+    prev.current = value;
+    if (!swap) return;
+    setChanging({ from, to: value });
+    const id = window.setTimeout(() => setChanging(null), 240);
+    return () => window.clearTimeout(id);
+  }, [value, swap]);
+  if (changing) {
+    return (
+      <span className="tys-swap">
+        <span className="tys-swap-layer tys-swap-out" aria-hidden="true">{format(changing.from)}</span>
+        <span className="tys-swap-layer tys-swap-in">{format(changing.to)}</span>
+      </span>
+    );
+  }
   const shown = t >= 1 ? value : Number.isInteger(value) ? Math.round(value * t) : Math.round(value * t * 10) / 10;
   return <>{format(shown)}</>;
 }
