@@ -19,7 +19,7 @@
 .tys-dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.25;animation:tysBlink 1.2s infinite}
 .tys-dots i:nth-child(2){animation-delay:.2s}.tys-dots i:nth-child(3){animation-delay:.4s}
 @keyframes tysBlink{0%,80%,100%{opacity:.25}40%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.tys-bounce,.tys-page-wiki>*,.tys-bubble,.tys-pop,.tys-dots i{animation:none!important}.tys-dots i{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.tys-bounce,.tys-shimmer::after,.tys-page-wiki>*,.tys-bubble,.tys-pop,.tys-dots i{animation:none!important}.tys-dots i{opacity:.6}}
 
 /* --- الدفعة التالتة: نبض الحلقة هادي + تنفس الأرقام + رسم الأيقونات (حركة فقط) --- */
 /* الأرقام والدواير بقت ساكنة: النبض والتنفس ورسم الأيقونات اتشالوا عشان التطبيق يخف. */
@@ -49,3 +49,8 @@
 .tys-pkg-stat{background:#fff4e8;border:1px solid #f6e2cf;border-radius:16px;padding:10px 4px}
 .tys-pkg ul li{padding:5px 0;border-bottom:1px dashed #f1e1d2}
 .tys-pkg ul li:last-child{border-bottom:0}
+
+/* لمعة زرار الحفظ: زي ما هي على اللايف. اتشالت من دفعة الحركة وبنرجّعها هنا. */
+.tys-shimmer{position:relative;overflow:hidden}
+.tys-shimmer:not(:disabled)::after{content:"";position:absolute;top:0;left:-45%;width:40%;height:100%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:tysSweep 4.5s ease-in-out infinite}
+@keyframes tysSweep{0%,55%{transform:translateX(0) skewX(-18deg);opacity:0}68%{opacity:1}90%,100%{transform:translateX(420%) skewX(-18deg);opacity:0}}
