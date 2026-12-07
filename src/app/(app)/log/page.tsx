@@ -6,7 +6,7 @@ import { cairoISODate, cairoYearMonth, monthLabelAr } from "@/lib/dates";
 import { haptic } from "@/lib/prefs";
 import { Bounce } from "@/components/motion";
 import { Odometer } from "@/components/motion-kit";
-import { Banner, SaveButton, inputClass, useToast } from "@/components/ui";
+import { Banner, PrimaryButton, inputClass, useToast } from "@/components/ui";
 import { ApiError, api } from "@/lib/client";
 import { useMonth } from "@/components/AppShell";
 import { KpiIcon } from "@/components/KpiIcon";
@@ -364,7 +364,9 @@ export default function LogPage() {
         />
       </section>
 
-      <SaveButton type="submit" pending={pending} failed={!!error} idleLabel="💾 احفظ الإنجاز" busyLabel="بنحفظ" doneLabel="اتسجّل" className="tys-shimmer" />
+      <PrimaryButton type="submit" disabled={pending}>
+        {pending ? "⏳ بنحفظ..." : "💾 احفظ الإنجاز"}
+      </PrimaryButton>
       <p className="text-center text-xs text-[var(--color-text-secondary)]">التاريخ اللي فوق هو اللي بيحدد الشهر · الشهر المعروض: {month}</p>
     </form>
   );
