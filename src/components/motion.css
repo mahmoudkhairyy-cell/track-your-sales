@@ -2,46 +2,38 @@
 
 .orn-kpi,.orn-daily-tile{transition:transform .18s ease}
 .orn-kpi:active,.orn-daily-tile:active{transform:scale(.985)}
-.tys-rise{animation:tysRise .55s ease both}
-@keyframes tysRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-@media (prefers-reduced-motion:reduce){.tys-rise{animation:none!important}.orn-kpi,.orn-daily-tile{transition:none}}
+@media (prefers-reduced-motion:reduce){.orn-kpi,.orn-daily-tile{transition:none}}
 
-/* --- الدفعة التانية --- */
+/* دخول الصفحات والكروت والأرقام اتشال بالكامل:
+   مفيش تلاشي ولا رفع ولا انزلاق ولا تأخير — كل حاجة موجودة وثابتة أول ما الصفحة تترسم. */
+
+/* نبضة صغيرة لما القيمة تتغير (مش بتشتغل أول ما الصفحة تفتح). */
 .tys-bounce{animation:tysBounce .5s cubic-bezier(.2,.9,.3,1.2)}
 @keyframes tysBounce{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
-.tys-page-wiki>*:not([role="dialog"]){animation:tysSlide .38s cubic-bezier(.16,1,.3,1) backwards}
-@keyframes tysSlide{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.tys-bubble{animation:tysBubble .42s cubic-bezier(.2,.9,.3,1.1) backwards}
-@keyframes tysBubble{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
-.tys-pop{animation:tysPop .38s cubic-bezier(.2,1.2,.4,1) backwards}
-@keyframes tysPop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+
+/* مؤشر الكتابة: ٣ نقط بتنوّر وتطفي. */
 .tys-dots{display:inline-flex;gap:3px;margin-inline-start:6px;vertical-align:middle}
 .tys-dots i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.25;animation:tysBlink 1.2s infinite}
 .tys-dots i:nth-child(2){animation-delay:.2s}.tys-dots i:nth-child(3){animation-delay:.4s}
 @keyframes tysBlink{0%,80%,100%{opacity:.25}40%{opacity:1}}
-@media (prefers-reduced-motion:reduce){.tys-bounce,.tys-shimmer::after,.tys-page-wiki>*,.tys-bubble,.tys-pop,.tys-dots i{animation:none!important}.tys-dots i{opacity:.6}}
+@media (prefers-reduced-motion:reduce){.tys-bounce,.tys-shimmer::after,.tys-dots i{animation:none!important}.tys-dots i{opacity:.6}}
 
-/* --- الدفعة التالتة: نبض الحلقة هادي + تنفس الأرقام + رسم الأيقونات (حركة فقط) --- */
-/* الأرقام والدواير بقت ساكنة: النبض والتنفس ورسم الأيقونات اتشالوا عشان التطبيق يخف. */
+/* --- الدفعة التالتة --- */
 .orn-month-center strong,.orn-commission strong{display:inline-block}
 
-/* --- دفعة تالتة: توست، بانر، شيت، صفحة المزيد، صفحة التارجت --- */
+/* --- توست، شيت، زرار الحفظ --- */
 .tys-toast{animation:tysToastIn .4s cubic-bezier(.2,1.2,.4,1) backwards}
 @keyframes tysToastIn{from{opacity:0;transform:translateY(-16px) scale(.92)}to{opacity:1;transform:none}}
 .tys-rise-sm{animation:tysRise .4s ease backwards}
+@keyframes tysRise{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
 .tys-shake{animation:tysShake .45s ease-in-out}
 @keyframes tysShake{0%,100%{transform:translateX(0)}20%{transform:translateX(-7px)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
 .tys-fade{animation:tysFadeIn .25s ease backwards}
 @keyframes tysFadeIn{from{opacity:0}to{opacity:1}}
 .tys-sheet{animation:tysSheetUp .4s cubic-bezier(.2,.9,.3,1.1) backwards}
 @keyframes tysSheetUp{from{opacity:0;transform:translateY(42px)}to{opacity:1;transform:none}}
-.orn-inner-view{animation:tysSlide .38s cubic-bezier(.16,1,.3,1) backwards}
-.tys-more-group{animation:tysRise .5s ease backwards}
-.tys-more-group:nth-of-type(2){animation-delay:.06s}.tys-more-group:nth-of-type(3){animation-delay:.12s}.tys-more-group:nth-of-type(4){animation-delay:.18s}.tys-more-group:nth-of-type(5){animation-delay:.24s}
-.tys-page-target>*{animation:tysRise .5s ease backwards}
-.tys-page-target>*:nth-child(2){animation-delay:.05s}.tys-page-target>*:nth-child(3){animation-delay:.1s}.tys-page-target>*:nth-child(4){animation-delay:.15s}.tys-page-target>*:nth-child(5){animation-delay:.2s}.tys-page-target>*:nth-child(n+6){animation-delay:.25s}
 .tys-bar-seg{transform-origin:right center}
-@media (prefers-reduced-motion:reduce){.tys-toast,.tys-rise-sm,.tys-shake,.tys-fade,.tys-sheet,.orn-inner-view,.tys-more-group,.tys-page-target>*{animation:none!important}}
+@media (prefers-reduced-motion:reduce){.tys-toast,.tys-rise-sm,.tys-shake,.tys-fade,.tys-sheet{animation:none!important}}
 
 /* شكل كروت باقات Premier فقط: شريط برتقالي أعلى الكارت، مربعات كريمي للأرقام، فواصل خفيفة. النصوص والألوان الأساسية زي ما هي. */
 .tys-pkg{position:relative;overflow:hidden;border-color:#f3e3d4!important;box-shadow:0 8px 24px rgba(160,80,20,.09),0 1px 2px rgba(43,20,0,.05)!important;background:linear-gradient(180deg,#fffaf5 0,#fff 120px)!important}
@@ -50,7 +42,7 @@
 .tys-pkg ul li{padding:5px 0;border-bottom:1px dashed #f1e1d2}
 .tys-pkg ul li:last-child{border-bottom:0}
 
-/* لمعة زرار الحفظ: زي ما هي على اللايف. اتشالت من دفعة الحركة وبنرجّعها هنا. */
+/* لمعة زرار الحفظ: زي ما هي على اللايف. */
 .tys-shimmer{position:relative;overflow:hidden}
 .tys-shimmer:not(:disabled)::after{content:"";position:absolute;top:0;left:-45%;width:40%;height:100%;pointer-events:none;background:linear-gradient(105deg,transparent,rgba(255,255,255,.45),transparent);transform:skewX(-18deg);animation:tysSweep 4.5s ease-in-out infinite}
 @keyframes tysSweep{0%,55%{transform:translateX(0) skewX(-18deg);opacity:0}68%{opacity:1}90%,100%{transform:translateX(420%) skewX(-18deg);opacity:0}}

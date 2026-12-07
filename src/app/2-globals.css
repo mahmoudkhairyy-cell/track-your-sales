@@ -144,11 +144,6 @@ textarea { resize: vertical; }
 .tys-page {
   width: 100%;
   color: var(--brand-text);
-  animation: tys-page-enter 260ms ease-out backwards;
-}
-@keyframes tys-page-enter {
-  from { opacity: .72; transform: translateY(5px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 .tys-page h1 {
   color: var(--brand-text);
@@ -1620,11 +1615,6 @@ body {
 .tys-page {
   color: var(--tys-ink);
   isolation: isolate;
-  animation: tys-page-enter .4s cubic-bezier(.22, 1, .36, 1) backwards;
-}
-@keyframes tys-page-enter {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: translateY(0); }
 }
 .tys-page :is(h1,h2,h3) {
   color: var(--tys-ink);
@@ -3476,17 +3466,7 @@ body {
   }
 }
 
-/* دخول الكروت بالتتابع، بدون transform دائم عشان ما يحبسش النوافذ المنبثقة */
-.tys-rise {
-  animation: tys-rise 0.5s cubic-bezier(0.2, 0.7, 0.2, 1) backwards;
-}
-@keyframes tys-rise {
-  from { opacity: 0; transform: translateY(10px); }
-  to { opacity: 1; transform: none; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tys-rise { animation: none; }
-}
+/* دخول الكروت بالتتابع اتشال: الكروت بتظهر جاهزة أول ما الصفحة تترسم. */
 
 
 /* Track Your Sales — Premium Orange dashboard refinement */

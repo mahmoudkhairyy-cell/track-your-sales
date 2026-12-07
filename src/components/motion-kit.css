@@ -4,158 +4,17 @@
   background: none;
 }
 
-/* الرئيسية: حركة دخول الصفحة القديمة (tys-page-enter) اتشالت من هنا،
-   وبقى الدخول بتاع الهيرو بس (HeroReveal) — من غير حركتين فوق بعض. */
+/* دخول الصفحات والكروت والاسم والأرقام اتشال بالكامل:
+   مفيش stagger ولا ستارة حرف حرف ولا route slide ولا تلاشي — كل حاجة ظاهرة وثابتة أول ما الصفحة تترسم. */
 html body .tys-page.tys-no-enter { animation: none !important; }
 
-/* دخول كروت الرئيسية من فوق لتحت بفارق 50ms (كل كارت بياخد --i بتاعه). */
-.tys-stagger-item {
-  animation: tysStaggerIn 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 50ms);
-}
-@keyframes tysStaggerIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: none; }
-}
-
-/* مربع الرقم البرتقالي في «المطلوب النهارده» بيتمدّد من 0 لعرضه مع دخول المربع. */
-.orn-daily-tile > strong.tys-box-expand {
-  overflow: hidden;
-  white-space: nowrap;
-  animation: tysBoxExpand 300ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: calc(var(--i, 0) * 50ms + 60ms);
-}
-@keyframes tysBoxExpand {
-  from { max-width: 0; opacity: 0.35; }
-  to { max-width: 180px; opacity: 1; }
-}
-
-
-/* ترتيب الدخول: كل عنصر بياخد رقمه في data-i */
-.tys-stagger-item[data-i="0"], .orn-daily-tile > strong.tys-box-expand[data-i="0"] { --i: 0; }
-.tys-stagger-item[data-i="1"], .orn-daily-tile > strong.tys-box-expand[data-i="1"] { --i: 1; }
-.tys-stagger-item[data-i="2"], .orn-daily-tile > strong.tys-box-expand[data-i="2"] { --i: 2; }
-.tys-stagger-item[data-i="3"], .orn-daily-tile > strong.tys-box-expand[data-i="3"] { --i: 3; }
-.tys-stagger-item[data-i="4"], .orn-daily-tile > strong.tys-box-expand[data-i="4"] { --i: 4; }
-.tys-stagger-item[data-i="5"], .orn-daily-tile > strong.tys-box-expand[data-i="5"] { --i: 5; }
-.tys-stagger-item[data-i="6"], .orn-daily-tile > strong.tys-box-expand[data-i="6"] { --i: 6; }
-.tys-stagger-item[data-i="7"], .orn-daily-tile > strong.tys-box-expand[data-i="7"] { --i: 7; }
-
-@media (prefers-reduced-motion: reduce) {
-  .tys-stagger-item {
-    animation: tysStaggerFade 150ms ease-out both;
-    animation-delay: 0ms;
-  }
-  @keyframes tysStaggerFade { from { opacity: 0; } to { opacity: 1; } }
-  .orn-daily-tile > strong.tys-box-expand {
-    animation: none !important;
-  }
-}
-
-/* الاسم في التحية: ستارة بتكشف الكلمة حرف حرف من غير ما تفصل الحروف العربية. */
-.tys-letters { display: inline-block; }
-.tys-letters-wipe {
-  display: inline-block;
-  animation: tysLetterWipe 292ms cubic-bezier(0.22, 1, 0.36, 1) both;
-  animation-delay: 60ms;
-}
-@keyframes tysLetterWipe {
-  from { clip-path: var(--wipe-from, inset(0 0 0 100%)); }
-  to { clip-path: inset(0 0 0 0); }
-}
-@media (prefers-reduced-motion: reduce) {
-  .tys-letters-wipe { animation: none !important; clip-path: none; }
-}
-
-/* ============ حركة الرئيسية: أدوات عامة ============ */
-/* دخول خفيف: 4px + تلاشي + بلور خفيف. كل عنصر بياخد تأخيره من tys-d* */
-.tys-in { animation: tysIn 260ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
-@keyframes tysIn {
-  from { opacity: 0; transform: translateY(4px); filter: blur(2px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-.tys-in-soft { animation: tysFadeIn 220ms ease-out both; animation-delay: var(--d, 0ms); }
-@keyframes tysFadeIn { from { opacity: 0; } to { opacity: 1; } }
-.tys-pop { animation: tysPop 300ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
-@keyframes tysPop { from { opacity: 0; transform: scale(0.6); } to { opacity: 1; transform: scale(1); } }
-.tys-pop-lg { animation: tysPopLg 320ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: var(--d, 0ms); }
-@keyframes tysPopLg { from { opacity: 0; transform: scale(0.85); } to { opacity: 1; transform: scale(1); } }
-
-/* تأخيرات جاهزة */
-.tys-d1 { animation-delay: 60ms; }
-.tys-d2 { animation-delay: 120ms; }
-.tys-d3 { animation-delay: 180ms; }
-.tys-d4 { animation-delay: 240ms; }
-.tys-d5 { animation-delay: 300ms; }
-.tys-d6 { animation-delay: 360ms; }
-.tys-d7 { animation-delay: 420ms; }
-
-/* تبديل نص في نفس المكان: القديم يطلع ببلور والجديد يدخل من تحت */
+/* تبديل نص في نفس المكان (لما القيمة تتغير، مش أول ما الصفحة تفتح) */
 .tys-swap { display: inline-grid; }
 .tys-swap-layer { grid-area: 1 / 1; }
 .tys-swap-out { animation: tysSwapOut 200ms ease-in-out both; }
 .tys-swap-in { animation: tysSwapIn 200ms ease-in-out both; }
 @keyframes tysSwapOut { from { opacity: 1; filter: blur(0); transform: none; } to { opacity: 0; filter: blur(2px); transform: translateY(-4px); } }
 @keyframes tysSwapIn { from { opacity: 0; filter: blur(2px); transform: translateY(4px); } to { opacity: 1; filter: blur(0); transform: none; } }
-
-/* ============ التحية ============ */
-/* القوس الزخرفي على شمال الكارت */
-html body .tys-page .orn-greeting:before { animation: tysFadeIn 600ms ease-out 120ms both; }
-/* نقطة الفرع */
-html body .tys-page .orn-pin { animation: tysPop 200ms cubic-bezier(0.22, 1, 0.36, 1) 60ms both; }
-/* الأفاتار */
-html body .tys-page .orn-avatar { animation: tysPopLg 300ms cubic-bezier(0.22, 1, 0.36, 1) 80ms both; }
-
-/* ============ كارت الشهر ============ */
-html body .tys-page .orn-monthly:before { animation: tysFadeIn 500ms ease-out both; }
-html body .tys-page .orn-monthly:after { animation: tysFadeIn 500ms ease-out 80ms both; }
-/* مسار الألماسة يرسم نفسه */
-html body .tys-page .orn-diamond-track { animation: tysDiamondDraw 500ms ease-out both; }
-@keyframes tysDiamondDraw { from { stroke-dasharray: 100; stroke-dashoffset: 100; fill-opacity: 0; } to { stroke-dasharray: 100; stroke-dashoffset: 0; fill-opacity: 1; } }
-/* الداخلية والزوايا تظهر بعد ما التعبئة تخلص */
-html body .tys-page .orn-diamond-inner,
-html body .tys-page .orn-diamond-corners { animation: tysFadeIn 240ms ease-out 1700ms both; }
-/* الخط الفاصل فوق الكوميشن */
-html body .tys-page .orn-commission { animation: tysBorderIn 300ms ease-out 320ms both; }
-@keyframes tysBorderIn { from { border-top-color: transparent; } to { border-top-color: var(--orn-line); } }
-/* فقاعة كلام الروبوت */
-html body .tys-page .mz-bubble { animation: tysBubbleIn 200ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@keyframes tysBubbleIn { from { opacity: 0; transform: translateY(4px); filter: blur(2px); } to { opacity: 1; transform: none; filter: none; } }
-
-/* ============ كروت المؤشرات ============ */
-html body .tys-page .orn-kpi:before { animation: tysFadeIn 400ms ease-out both; }
-html body .tys-page .orn-kpi:after { animation: tysFadeIn 400ms ease-out 60ms both; }
-/* الأيقونة المائية: تلف خفيف وترجع */
-html body .tys-page .orn-watermark { animation: tysWatermark 600ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@keyframes tysWatermark {
-  0% { opacity: 0; transform: rotate(-15deg); }
-  60% { opacity: 0.075; transform: rotate(-8deg); }
-  100% { opacity: 0.075; transform: rotate(-15deg); }
-}
-/* مربع الأيقونة */
-html body .tys-page .orn-kpi-icon { animation: tysPop 260ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--k, 0) * 60ms + 60ms); }
-/* اسم المؤشر */
-html body .tys-page .orn-kpi-identity > span:last-child { animation: tysIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--k, 0) * 60ms + 40ms); }
-/* شيبس الحالة جوه الكارت */
-html body .tys-page .orn-kpi-head .orn-status { animation: tysFadeIn 200ms ease-out both; animation-delay: calc(var(--k, 0) * 60ms + 90ms); }
-/* «/ التارجت» */
-html body .tys-page .orn-kpi-numbers > span { animation: tysFadeIn 200ms ease-out both; animation-delay: calc(var(--k, 0) * 60ms + 140ms); }
-/* شريط التقدم */
-html body .tys-page .orn-track { animation: tysFadeIn 200ms ease-out both; animation-delay: calc(var(--k, 0) * 60ms + 80ms); }
-/* سطر «محتاج X يوميًا» */
-html body .tys-page .orn-kpi-foot { animation: tysIn 240ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--k, 0) * 60ms + 160ms); }
-/* النجمة لما المؤشر يخلص */
-html body .tys-page .is-win .orn-kpi-foot > span { display: inline-block; animation: tysSpark 500ms cubic-bezier(0.22, 1, 0.36, 1) both; animation-delay: calc(var(--k, 0) * 60ms + 200ms); }
-@keyframes tysSpark { from { opacity: 0; transform: rotate(-60deg) scale(0.6); } to { opacity: 1; transform: rotate(0) scale(1); } }
-/* ترتيب الكارت نفسه */
-html body .tys-page .orn-kpi[data-i="0"] { --k: 0; }
-html body .tys-page .orn-kpi[data-i="1"] { --k: 1; }
-html body .tys-page .orn-kpi[data-i="2"] { --k: 2; }
-html body .tys-page .orn-kpi[data-i="3"] { --k: 3; }
-html body .tys-page .orn-kpi[data-i="4"] { --k: 4; }
-html body .tys-page .orn-kpi[data-i="5"] { --k: 5; }
-html body .tys-page .orn-kpi[data-i="6"] { --k: 6; }
-html body .tys-page .orn-kpi[data-i="7"] { --k: 7; }
 
 /* ============ كارت المساعد ============ */
 html body .tys-page .orn-assistant-card { transition: transform 160ms cubic-bezier(0.23, 1, 0.32, 1), box-shadow 160ms ease-out; }
@@ -188,12 +47,6 @@ html body .tys-page .orn-assistant-card:active .orn-assistant-chev { transform: 
   55% { transform: translateX(-2px); }
   75% { transform: translateX(1px); }
 }
-/* الشاشة الفاضية: عنوان ثم شرح ثم زرار */
-.tys-empty-in > section > * { animation: tysIn 300ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.tys-empty-in > section > *:nth-child(1) { animation-delay: 0ms; }
-.tys-empty-in > section > *:nth-child(2) { animation-delay: 60ms; }
-.tys-empty-in > section > *:nth-child(3) { animation-delay: 120ms; }
-.tys-empty-in > section > *:nth-child(4) { animation-delay: 180ms; }
 
 /* ============ شريط التنقل ============ */
 /* المؤشر اللي بيزحف بين العناصر */
@@ -236,43 +89,15 @@ html body .tys-mobile-nav-primary:active:after { animation: tysPlusRing 420ms ea
 
 /* ============ تقليل الحركة: كل اللي فوق بيقف ============ */
 @media (prefers-reduced-motion: reduce) {
-  .tys-in, .tys-in-soft, .tys-pop, .tys-pop-lg, .tys-swap-out, .tys-swap-in,
-  .tys-check-in, .tys-shake-x, .tys-shake-once, .tys-spin,
-  html body .tys-page .orn-greeting:before,
-  html body .tys-page .orn-pin,
-  html body .tys-page .orn-avatar,
-  html body .tys-page .orn-monthly:before,
-  html body .tys-page .orn-monthly:after,
-  html body .tys-page .orn-diamond-track,
-  html body .tys-page .orn-diamond-inner,
-  html body .tys-page .orn-diamond-corners,
-  html body .tys-page .orn-commission,
-  html body .tys-page .mz-bubble,
-  html body .tys-page .orn-kpi:before,
-  html body .tys-page .orn-kpi:after,
-  html body .tys-page .orn-watermark,
-  html body .tys-page .orn-kpi-icon,
-  html body .tys-page .orn-kpi-identity > span:last-child,
-  html body .tys-page .orn-kpi-head .orn-status,
-  html body .tys-page .orn-kpi-numbers > span,
-  html body .tys-page .orn-track,
-  html body .tys-page .orn-kpi-foot,
-  html body .tys-page .is-win .orn-kpi-foot > span,
-  .tys-empty-in > section > * {
+  .tys-swap-out, .tys-swap-in,
+  .tys-check-in, .tys-shake-x, .tys-shake-once, .tys-spin {
     animation: none !important;
     opacity: 1 !important;
     filter: none !important;
     transform: none !important;
   }
-  html body .tys-page .orn-watermark { opacity: 0.075 !important; transform: rotate(-15deg) !important; }
-  html body .tys-page .orn-avatar { transform: none !important; }
   .tys-nav-pill > i { transition: none; }
 }
-
-/* دخول شاشة من ناحية اليمين (الانتقال من الرئيسية للمساعد) */
-.tys-route-in { animation: tysRouteIn 250ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-@keyframes tysRouteIn { from { opacity: 0.4; transform: translateX(18px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) { .tys-route-in { animation: none !important; } }
 
 /* ===== SaveButton ===== */
 .tys-sb { position: relative; overflow: hidden; display: grid; place-items: center; }
