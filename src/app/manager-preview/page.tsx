@@ -3,6 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { useHistoryView } from "@/lib/use-history-view";
 import { managerApi } from "@/lib/cloud";
+import { FluentChevron } from "@/components/ui";
 import { KPI_CATALOG } from "@/lib/constants";
 import { cairoISODate } from "@/lib/dates";
 
@@ -349,7 +350,7 @@ export default function ManagerPreviewPage() {
           </div>
           <div className="flex items-center gap-2">
             <p className="text-2xl font-black text-[var(--color-primary-700)] tabular-nums">{percent}%</p>
-            <span className="text-[var(--color-text-secondary)]">{open ? "▲" : "▼"}</span>
+            <span className="t-acc" data-open={open ? "true" : "false"}><FluentChevron className="text-[var(--color-text-secondary)]" /></span>
           </div>
         </button>
 

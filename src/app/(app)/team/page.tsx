@@ -3,7 +3,7 @@
 import { FormEvent, useEffect, useState } from "react";
 import { managerApi } from "@/lib/cloud";
 import { readProfile } from "@/lib/local-api";
-import { PrimaryButton, inputClass } from "@/components/ui";
+import { ListSkeleton, PrimaryButton, inputClass } from "@/components/ui";
 
 type TeamRow = {
   branch_id: string;
@@ -130,9 +130,5 @@ export default function TeamPage() {
 }
 
 function PageLoading() {
-  return (
-    <section className="rounded-[24px] border border-white bg-white p-5 text-center text-xs font-bold text-[var(--color-text-secondary)] shadow-[0_1px_2px_rgba(43,20,0,.04)]">
-      ثواني…
-    </section>
-  );
+  return <ListSkeleton label="ثواني…" rows={3} />;
 }

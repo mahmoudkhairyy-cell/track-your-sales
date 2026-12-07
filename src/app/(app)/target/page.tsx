@@ -4,7 +4,7 @@ import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { KPI_CATALOG, kpiEmoji, unitEn } from "@/lib/constants";
 import { sumWeights } from "@/lib/calculations";
-import { Banner, Field, PageSkeleton, PrimaryButton, inputClass, useToast } from "@/components/ui";
+import { Banner, Field, PageSkeleton, SaveButton, inputClass, useToast } from "@/components/ui";
 import { ApiError, api } from "@/lib/client";
 import { readProfile } from "@/lib/local-api";
 import type { WorkingDays } from "@/lib/types";
@@ -369,9 +369,7 @@ export default function TargetPage() {
 
       <div className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 rounded-[24px] border border-white bg-[var(--color-surface-cream)]/95 p-2 shadow-[0_12px_30px_rgba(100,55,25,0.12)] backdrop-blur-xl lg:bottom-4">
       {error ? <p role="alert" className="mb-2 rounded-2xl bg-red-50 px-3 py-2 text-xs font-bold leading-5 text-red-700">❌ {error}</p> : null}
-      <PrimaryButton type="submit" disabled={saving || (saved && !dirty)}>
-        {saving ? "⏳ بنحفظ على السيرفر..." : "💾 احفظ إعدادات الشهر"}
-      </PrimaryButton>
+      <SaveButton type="submit" pending={saving} failed={!!error} disabled={saved && !dirty} idleLabel="💾 احفظ إعدادات الشهر" busyLabel="بنحفظ على السيرفر" doneLabel="اتحفظت" />
       </div>
     </form>
   );

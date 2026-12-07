@@ -228,10 +228,10 @@
 
 /* ── 21 accordion expand ───────────────────────────────────────── */
 :root {
-  --acc-expand: 200ms;
-  --acc-collapse: 150ms;
-  --acc-chevron: 200ms;
-  --acc-ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --acc-expand: 250ms;
+  --acc-collapse: 200ms;
+  --acc-chevron: 250ms;
+  --acc-ease: cubic-bezier(0, 0, 0, 1);
 }
 
 /* grid-template-rows 0fr → 1fr gives a clean height animation
@@ -262,13 +262,14 @@
 }
 .t-acc-chevron {
   display: inline-flex;
-  transform: scaleY(1);
+  transform: rotate(0deg);
   transform-origin: center;
   transition: transform var(--acc-chevron) var(--acc-ease);
 }
 .t-acc-chevron path { vector-effect: non-scaling-stroke; }
-.t-acc[data-open="true"] .t-acc-chevron {
-  transform: scaleY(-1);
+.t-acc[data-open="true"] .t-acc-chevron,
+.t-acc-chevron[data-open-self="true"] {
+  transform: rotate(180deg);
 }
 
 @media (prefers-reduced-motion: reduce) {

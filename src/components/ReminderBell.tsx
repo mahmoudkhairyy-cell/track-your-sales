@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import { usePresence, useToast } from "@/components/ui";
-import { SwapLabel } from "@/components/motion-kit";
+import { Odometer } from "@/components/motion-kit";
 import { haptic } from "@/lib/prefs";
 import { APP_BASE_PATH } from "@/lib/app-config";
 import {
@@ -146,6 +146,12 @@ export function ReminderBell({ kpis, remainingDays, paceMessage }: Props) {
   };
 
   const showBadge = ready && !dismissed && openCount > 0;
+  // الجرس بيرن مرة لما الشارة تظهر.
+  useEffect(() => {
+    if (!showBadge) return;
+    const id = window.setTimeout(() => setBellShake((n) => n + 1), 450);
+    return () => window.clearTimeout(id);
+  }, [showBadge]);
 
   return (
     <>
@@ -156,13 +162,13 @@ export function ReminderBell({ kpis, remainingDays, paceMessage }: Props) {
         aria-expanded={open}
         className="relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[var(--orn-line)] bg-[var(--color-primary-50)] text-lg shadow-sm transition hover:brightness-95 active:scale-95"
       >
-        <span key={bellShake} className={bellShake > 0 ? "tys-shake-x" : undefined} aria-hidden="true">🔔</span>
+        <span key={bellShake} className={bellShake > 0 ? "tys-bell-ring" : undefined} aria-hidden="true">🔔</span>
         <span className="t-badge" data-side="left" data-open={showBadge ? "true" : "false"}>
           <span
             className="t-badge-dot flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[9px] font-black leading-none text-white ring-2 ring-[var(--orn-surface)]"
             aria-label={`فاضل ${openCount} مؤشرات على التارجت`}
           >
-            <SwapLabel text={String(openCount)} />
+            <Odometer text={String(openCount)} />
           </span>
         </span>
       </button>

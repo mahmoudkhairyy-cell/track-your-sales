@@ -3,7 +3,7 @@
 import { CountText } from "@/components/motion";
 import { BrandLogo, brandKeysFrom } from "@/components/BrandLogo";
 import { useHistoryView } from "@/lib/use-history-view";
-import { Fragment, FormEvent, createContext, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Fragment, FormEvent, createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   Banner,
@@ -13,7 +13,9 @@ import {
   PrimaryButton,
   SecondaryButton,
   PageSkeleton,
-  Spinner,
+  ListSkeleton,
+  FluentChevron,
+  FluentDetails,
   inputClass,
   useToast,
 } from "@/components/ui";
@@ -264,12 +266,24 @@ function SrCard({ item }: { item: SrItem }) {
   // المحتوى بيتزرع أول مرة بس، وبعدها بيفضل موجود عشان حركة القفل تشتغل.
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
+  const cardId = useId();
+  // أكورديون Fluent: فتح كارت بيقفل اللي قبله.
+  useEffect(() => {
+    const onOpen = (e: Event) => {
+      if ((e as CustomEvent<string>).detail === cardId) return;
+      setOpen(false);
+      setVisible(false);
+    };
+    window.addEventListener("tys-acc-open", onOpen);
+    return () => window.removeEventListener("tys-acc-open", onOpen);
+  }, [cardId]);
   return (
     <div className={`t-acc orn-rich-card w-full rounded-[24px] border border-white bg-white p-4 text-right shadow-sm transition duration-300 hover:-translate-y-0.5 hover:shadow-md`} data-open={visible ? "true" : "false"}>
       <button type="button" onClick={() => {
           const next = !open;
           setOpen(next);
           if (next) {
+            window.dispatchEvent(new CustomEvent("tys-acc-open", { detail: cardId }));
             // المحتوى بيتزرع الأول، وبعد أول إطار بنفتح عشان حركة الطول تشتغل.
             setMounted(true);
             window.requestAnimationFrame(() => setVisible(true));
@@ -282,11 +296,7 @@ function SrCard({ item }: { item: SrItem }) {
           <span className="block font-extrabold">{item.titleAr || item.title}</span>
           {!open ? <span className="mt-1 line-clamp-2 block text-xs leading-6 text-[var(--color-text-secondary)]">{item.description}</span> : null}
         </span>
-        <span className="t-acc-chevron mt-1 h-5 w-5 shrink-0 text-[var(--color-primary-700)]" aria-hidden="true">
-          <svg viewBox="0 0 16 16" className="h-5 w-5" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
-            <path d="M4 6.5L8 10.5L12 6.5" />
-          </svg>
-        </span>
+        <FluentChevron className="mt-1 text-[var(--color-primary-700)]" />
       </button>
       <div className="t-acc-panel">
         <div className="t-acc-panel-inner">
@@ -594,8 +604,7 @@ export default function WikiPage() {
             </div>
           </div>
           {srTopic === "الأكثر استخدامًا" || srTopic === "الكل" ? (
-            <details open={srTopic === "الأكثر استخدامًا"} className="orn-rich-card rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-cream)] text-xs leading-6 text-[#70513c]">
-              <summary className="cursor-pointer select-none p-3 text-sm font-black text-[var(--color-primary-700)]">أهم أكواد وإجراءات الفرع</summary>
+            <FluentDetails key={srTopic} defaultOpen={srTopic === "الأكثر استخدامًا"} className="orn-rich-card rounded-2xl border border-[var(--color-border)] bg-[var(--color-surface-cream)] text-xs leading-6 text-[#70513c]" summaryClassName="select-none p-3 text-sm font-black text-[var(--color-primary-700)]" summary="أهم أكواد وإجراءات الفرع">
               <div className="grid gap-3 px-3 pb-3">
               <div className="orn-rich-card rounded-xl border border-[#f0d8c5] bg-white p-3">
                 <p className="font-black text-[var(--color-primary-700)]">SR 31319 — رن الشكوى للفريق المختص <span className="text-[11px] text-[#c45a13]">• أولوية قصوى</span></p>
@@ -638,7 +647,7 @@ export default function WikiPage() {
               </div>
               <p className="text-[11px] text-[#9a7c66]">الأكواد التي لم تتوفر لها سجلات في قاعدة الأكواد معروضة هنا كمرجع مؤكد من إجراءات الفرع، وليست سجلات رسمية مضافة إلى قاعدة SR.</p>
               </div>
-            </details>
+            </FluentDetails>
           ) : null}
           <div className="flex items-center justify-between px-1">
             <p className="text-sm font-black text-[#4d3829]">{q ? "نتائج البحث" : srTopic === "الكل" ? "كل أكواد الخدمة" : `أكواد ${srTopic}`}</p>
@@ -818,8 +827,7 @@ export default function WikiPage() {
                   </div>
                   <EntertainRow keys={brandKeysFrom(plan.perks.join(" "))} />
                 </div>
-                <details className="mt-3 text-sm text-[var(--color-text-secondary)]">
-                  <summary className="cursor-pointer text-xs font-bold text-[var(--color-text-secondary)]">تفاصيل التفعيل والمزايا</summary>
+                <FluentDetails className="mt-3 text-sm text-[var(--color-text-secondary)]" summaryClassName="py-1 text-xs font-bold text-[var(--color-text-secondary)]" summary="تفاصيل التفعيل والمزايا">
                   <ul className="mt-2 space-y-2 leading-6">
                     <li>• سعر الخط بالباقة: <span className="font-black text-[var(--color-primary-700)]"><CountText value={plan.customerPrice} ms={900} format={money} /> جنيه</span></li>
                     <li>• تفعيل بضريبة: <span className="font-black text-[var(--color-primary-700)]"><CountText value={plan.activationWithTax} ms={900} format={money} /> جنيه</span></li>
@@ -829,7 +837,7 @@ export default function WikiPage() {
                       <li key={perk}>• <span className="font-black text-[var(--color-primary-700)]">{perk}</span></li>
                     ))}
                   </ul>
-                </details>
+                </FluentDetails>
               </article>
             );
           })}
@@ -1128,7 +1136,7 @@ export default function WikiPage() {
           >
             إضافة ملاحظة
           </PrimaryButton>
-          {loadingNotes ? <Spinner label="بيحمّل ملاحظاتك..." /> : null}
+          {loadingNotes ? <ListSkeleton label="بيحمّل ملاحظاتك..." rows={3} /> : null}
           {!loadingNotes && notesError ? (
             <div className="space-y-2">
               <Banner tone="error">❌ {notesError}</Banner>

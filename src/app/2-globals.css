@@ -96,10 +96,21 @@ textarea { resize: vertical; }
 
 /* Loading skeletons */
 .skeleton-bone {
-  background: linear-gradient(90deg, #f5e9df 0%, #fff8f2 50%, #f5e9df 100%);
-  background-size: 200% 100%;
-  animation: tys-shimmer 1.4s ease-in-out infinite;
+  position: relative;
+  overflow: hidden;
+  background: #f5e9df;
 }
+.skeleton-bone::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent);
+  transform: translateX(-100%);
+  animation: tys-sweep 1.3s ease-in-out infinite;
+  will-change: transform;
+}
+@keyframes tys-sweep { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .skeleton-bone::after { animation: none; opacity: .5; transform: none; } }
 @keyframes tys-shimmer {
   0% { background-position: 200% 0; }
   100% { background-position: -200% 0; }
@@ -1336,8 +1347,7 @@ body {
 }
 .tys-page [role="status"] .skeleton-bone {
   border: 1px solid rgba(239, 221, 206, .72);
-  background: linear-gradient(105deg, #f5e9df 15%, #fffaf6 38%, #f5e9df 62%);
-  background-size: 220% 100%;
+  background: #f5e9df;
 }
 @media (max-width: 640px) {
   .tys-login-screen {
