@@ -412,14 +412,22 @@ function factRuleAnswer(kb: string, q: string): string | null {
 
 // KPI: وزن مؤشر للموظف/المدير من جدول الأوزان
 function kpiWeightAnswer(kb: string, q: string): string | null {
-  if (!/(وزن|نسبه|اوزان|بكام)/.test(q) || !/(kpi|مؤشر|الموظف|المدير|الجوده|quality|نقاط|points|منتجيه|productivity|محافظ|adsl|home|kyc|انترنت|منزلي)/.test(q)) return null;
+  if (!/(وزن|نسبه|اوزان|بكام)/.test(q) || !/(kpi|مؤشر|اوزان|الموظف|المدير|الجوده|quality|نقاط|points|منتجيه|productivity|محافظ|adsl|home|kyc|انترنت|منزلي|(^| )gas?( |$))/i.test(q)) return null;
   // سؤال سعر باقة DSL محددة (فيه رقم الباقة) مش سؤال عن وزن مؤشر — بيترد عليه من جدول أسعار DSL.
   if (/dsl\s*\d{3,4}/.test(q)) return null;
   const { tables } = parseKB(kb);
   const t = tables.find((x) => x.header[0] === "المؤشر" && x.header[1] === "الموظف");
   if (!t) return null;
+  // سؤال عام عن الأوزان (مش مؤشر معين): نعرض جدول الأوزان كله من القاعدة
+  if (/(اوزان|الاوزان|وزن كل|كل مؤشر|كل الاوزان)/.test(q) && !/(فاتور|مبيعات|عمول|تحقيق)/.test(q)) {
+    const out = ["أوزان المؤشرات — الموظف / المدير"];
+    for (const r of t.rows) out.push(`${r[0]}: ${r[1]} / ${r[2]}`);
+    out.push("أوزان مؤشرات الموظف ومدير الفرع — قسم 8");
+    return out.join("\n");
+  }
   const keys: [RegExp, RegExp][] = [
     [/(الجوده|quality|kyc)/, /KYC/],
+    [/(^| )gas?( |$)|الخطوط|خطوط/, /GAs/],
     [/(نقاط|points)/, /النقاط/],
     [/(منتجيه|productivity)/, /الإنتاجية/],
     [/(محافظ|wallet)/, /محافظ أورنچ كاش/],
