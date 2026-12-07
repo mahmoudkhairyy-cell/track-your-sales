@@ -13,7 +13,7 @@ import { useMonth } from "@/components/AppShell";
 import { KpiIcon } from "@/components/KpiIcon";
 import { RobotMascot } from "@/components/robot-mascot";
 import { ReminderBell } from "@/components/ReminderBell";
-import { HeroLetters, HeroLine, HeroReveal, Odometer, SwapLabel, TextShimmer, WordsReveal } from "@/components/motion-kit";
+import { HeroLetters, HeroLine, HeroReveal, SwapLabel, TextShimmer, WordsReveal } from "@/components/motion-kit";
 import { CountText, KpiRingSvg, MonthDiamond, TrackFill } from "@/components/motion";
 import { pushReport, readSyncStatus, type SyncStatus } from "@/lib/sync";
 
@@ -195,7 +195,7 @@ export default function HomePage() {
             <h2 className="tys-in mt-0.5 text-sm font-extrabold text-[var(--color-text-primary)]">المطلوب النهارده</h2>
           </div>
           <span className="tys-in tys-d1 shrink-0 rounded-full bg-[var(--color-primary-50)] px-2.5 py-1 text-xs font-extrabold text-[var(--color-primary-700)]">
-            فاضل <Odometer text={formatQty(data.work.remaining)} /> يوم عمل
+            فاضل <SwapLabel text={formatQty(data.work.remaining)} /> يوم عمل
           </span>
         </div>
         <div className="orn-daily-grid">
@@ -231,7 +231,7 @@ export default function HomePage() {
               <div className="orn-kpi-head"><div className="orn-kpi-identity"><span className="orn-kpi-icon"><KpiIcon kpiKey={kpi.kpiKey}/></span><span dir="ltr">{kpi.nameEn}</span></div><span className={`orn-status ${onTrackKpi ? "" : "is-behind"}`}><SwapLabel text={onTrackKpi ? "On track" : `ناقص ${formatQty(Math.max(0, Math.ceil(kpi.expectedToDate-kpi.achieved)))}`} /></span></div>
               <div className="orn-kpi-body"><div className="orn-kpi-numbers" dir="ltr"><strong><CountText value={kpi.achieved} format={formatQty} ms={1300} delay={idx * 60} swap /></strong><span>/ {formatQty(kpi.target)}</span></div><div className="orn-kpi-ring"><KpiRingSvg pct={pct} delay={idx * 60} /><b><CountText value={Math.round(kpi.percent)} format={String} ms={1300} delay={idx * 60} swap />%</b></div></div>
               <div className="orn-track" role="progressbar" aria-label={kpi.nameEn} aria-valuenow={Math.round(kpi.percent)} aria-valuemin={0} aria-valuemax={Math.max(100,Math.round(kpi.percent))}><TrackFill pct={pct} delay={idx * 60} /></div>
-              <p className="orn-kpi-foot">{kpi.percent >= 100 ? <><span>✦</span> {kpi.percent > 100 ? "عدّيت التارجت، عاش!" : "حققت التارجت، عاش!"}</> : kpi.remaining > 0 && data.work.remaining > 0 ? <>محتاج <b><Odometer text={formatQty(Math.ceil(kpi.remaining/data.work.remaining))} /></b> يوميًا</> : <>المتبقي {formatQty(kpi.remaining)} {kpi.unitAr}</>}</p>
+              <p className="orn-kpi-foot">{kpi.percent >= 100 ? <><span>✦</span> {kpi.percent > 100 ? "عدّيت التارجت، عاش!" : "حققت التارجت، عاش!"}</> : kpi.remaining > 0 && data.work.remaining > 0 ? <>محتاج <b><SwapLabel text={formatQty(Math.ceil(kpi.remaining/data.work.remaining))} /></b> يوميًا</> : <>المتبقي {formatQty(kpi.remaining)} {kpi.unitAr}</>}</p>
             </article>;
           })}
         </div>
