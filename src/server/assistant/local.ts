@@ -76,7 +76,7 @@ const FREEMAX_NUMS = ["52", "80", "115", "175", "230", "345"];
 function freemaxAnswer(kb: string, q: string): string | null {
   // سؤال قسيمة كازيون برقم باقة واضح يدخل حتى لو مفيش كلمة «فري ماكس» في السؤال (مثال: «كازيون 230»).
   const kzWithPlan = /كازيون|kazyon|kazion/.test(q) && (q.match(/\d{2,3}/g) ?? []).some((n) => FREEMAX_NUMS.includes(n));
-  if (!/(فري ?ماكس|فري ?مكس|فريماكس|freemax|free ?max|fr ?max)/.test(q) && !kzWithPlan) return null;
+  if (!/(فري ?ماكس|فري ?مكس|فريماكس|freemax|free ?max|fr ?max|fremax|freemx)/.test(q) && !kzWithPlan) return null;
   if (/بتتحسب|بيتحسب|يتحسب|بتحسب|احتساب|gas|(^| )ga( |$)/.test(q)) return null;
   const { tables } = parseKB(kb);
   const t = tables.find((x) => x.header[0] === "الباقة" && x.header[1]?.includes("إجمالي سعر الخط"));
@@ -153,7 +153,7 @@ function freemaxAnswer(kb: string, q: string): string | null {
 
 const PREMIER_TIERS: [RegExp, string][] = [
   [/(^| )و?(lite|لايت)( |$)/, "Premier Lite"],
-  [/(^| )و?(plus|بلس)( |$)/, "Premier Plus"],
+  [/(^| )و?(plus|بلس|بلص)( |$)/, "Premier Plus"],
   [/(^| )و?(select|سيلكت)( |$)/, "Premier Select"],
   [/(^| )و?(ultra|الترا)( |$)/, "Premier Ultra"],
   [/(^| )(platinum|بلاتينيوم|بلاتنيوم|بلاتينم)( |$)/, "Premier Platinum"],
@@ -177,7 +177,7 @@ const PREMIER_ATTRS: [RegExp, string[]][] = [
 ];
 
 function premierAnswer(kb: string, q: string): string | null {
-  const hasWord = /بريمير|premier|بريميير/.test(q);
+  const hasWord = /بريمير|premier|بريميير|برمير|بريمر|برميير/.test(q);
   const tiersFound = PREMIER_TIERS.filter(([re]) => re.test(q)).map(([, n]) => n);
   const strongTier = /(^| )(ultra|الترا|select|سيلكت|platinum|بلاتينيوم|بلاتنيوم)( |$)/.test(q);
   if (!hasWord && !strongTier) return null;
@@ -218,7 +218,7 @@ function premierAnswer(kb: string, q: string): string | null {
 }
 
 function tahweeshaAnswer(kb: string, q: string): string | null {
-  if (!/تحويشه|tahweesha|ta7weesha|tahwesha|ta7wesha/.test(q)) return null;
+  if (!/تحويشه|تحويشا|تحويش|tahweesha|ta7weesha|tahwesha|ta7wesha/.test(q)) return null;
   const { tables } = parseKB(kb);
   const t = tables.find((x) => x.header[0] === "تحويشة" && x.header[1] === "كاش باك");
   if (!t) return null;
@@ -226,7 +226,7 @@ function tahweeshaAnswer(kb: string, q: string): string | null {
     const line = parseKB(kb).lines.find((l) => l.text.includes("صلاحية التحويشة"));
     return line ? clean(line.text).replace(/^-\s*/, "") + "\n" + line.section : null;
   }
-  if (!/كاش ?باك|cashback|بكام|يساوي|بتساوي|بتجيب|=|(^| )kam( |$)/.test(q)) return null;
+  if (!/كاش ?باك|cash ?back|بكام|يساوي|بتساوي|بتجيب|=|(^| )kam( |$)/.test(q)) return null;
   const qn = q.replace(/ta7weesha|ta7wesha/g, "tahweesha");
   const n = (qn.match(/\d[\d,]*/g) ?? []).map((x) => x.replace(/,/g, ""));
   for (const v of n) {
