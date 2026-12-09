@@ -5,7 +5,6 @@ import { BrandLogo, brandKeysFrom } from "@/components/BrandLogo";
 import { useHistoryView } from "@/lib/use-history-view";
 import { Fragment, FormEvent, createContext, useContext, useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { useSearchParams } from "next/navigation";
-import Link from "next/link";
 import {
   Banner,
   EmptyState,
@@ -28,7 +27,7 @@ import { BookIcon, CallIcon, CardIcon, CheckIcon, PhoneIcon, StarIcon, WalletIco
 import { matchesQuery } from "@/lib/search";
 
 type Article = { id: string; title: string; content: string; updatedAt: string };
-type SectionId = "dsltech" | "hub" | "tahweesha" | "capsule" | "sr" | "premier" | "freemax" | "go" | "educational" | "hunts" | "home" | "dsl" | "docs" | "emails" | "notes";
+type SectionId = "hub" | "tahweesha" | "capsule" | "sr" | "premier" | "freemax" | "go" | "educational" | "hunts" | "home" | "dsl" | "docs" | "emails" | "notes";
 
 const CAPSULE: { title: string; body: string }[] = [
   { title: "Qmatic & Facade", body: "الياقطة منورة + ضبط التاريخ والوقت والشاشة" },
@@ -56,9 +55,8 @@ const CAPSULE: { title: string; body: string }[] = [
   { title: "Display", body: "اعرض كل المخزون مع المواصفات الصح" },
 ];
 
-const HUB: { id: SectionId; title: string; desc: string; count: string; icon: ReactNode; href?: string }[] = [
+const HUB: { id: SectionId; title: string; desc: string; count: string; icon: ReactNode }[] = [
   { id: "sr", title: "مرجع الـ SR", desc: "أكواد Service Request", count: "أكواد SR", icon: <BookIcon className="text-[var(--color-primary-700)]" /> },
-  { id: "dsltech", title: "DSL Technical SRs", desc: "شكاوى DSL الفنية + SR Note", count: "8 أكواد", icon: <WifiIcon className="text-[var(--color-primary-700)]" />, href: "/dsl-tech" },
   { id: "freemax", title: "FREEmax", desc: "باقات فري ماكس والأسعار", count: "باقات وأسعار", icon: <StarIcon className="text-[var(--color-primary-700)]" /> },
   { id: "tahweesha", title: "تحويشة", desc: "طرق الحصول على تحويشة", count: "7 طرق", icon: <WalletIcon className="text-[var(--color-primary-700)]" /> },
   { id: "go", title: "Go", desc: "باقات Go Monthly و Extra", count: "باقات شهرية", icon: <PhoneIcon className="text-[var(--color-primary-700)]" /> },
@@ -107,7 +105,7 @@ function SearchBox({ value, onChange, placeholder }: { value: string; onChange: 
 const NavCtx = createContext<{ section: SectionId; go: (s: SectionId) => void } | null>(null);
 
 const HUB_GROUPS: { title: string; ids: SectionId[] }[] = [
-  { title: "أساسيات الشيفت", ids: ["sr", "dsltech", "capsule", "hunts"] },
+  { title: "أساسيات الشيفت", ids: ["sr", "capsule", "hunts"] },
   { title: "الباقات والأسعار", ids: ["freemax", "tahweesha", "go", "educational", "premier", "home", "dsl"] },
   { title: "مستندات وأدوات", ids: ["docs", "emails", "notes"] },
 ];
@@ -127,7 +125,7 @@ function SectionTabs() {
       <div ref={ref} className="flex w-max min-w-full gap-2">
         {HUB_GROUPS.flatMap((g) => g.ids).map((id) => {
           const card = HUB.find((c) => c.id === id);
-          if (!card || card.href) return null;
+          if (!card) return null;
           const active = id === nav.section;
           return (
             <button
@@ -568,23 +566,14 @@ export default function WikiPage() {
                     {group.ids.map((id) => {
                       const card = HUB.find((c) => c.id === id);
                       if (!card) return null;
-                      const cardClass = "group flex min-h-[112px] w-full flex-col items-start gap-2 rounded-[22px] border border-white bg-white p-3.5 text-right shadow-[0_1px_2px_rgba(43,20,0,.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#edc4a4]";
-                      const cardInner = (
-                        <>
+                      return (
+                        <button key={card.id} type="button" onClick={() => { setSection(card.id); setQuery(""); }} className="group flex min-h-[112px] w-full flex-col items-start gap-2 rounded-[22px] border border-white bg-white p-3.5 text-right shadow-[0_1px_2px_rgba(43,20,0,.04)] transition duration-200 hover:-translate-y-0.5 hover:border-[#edc4a4]">
                           <span className="orn-hub-watermark" aria-hidden="true">{card.icon}</span><span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl border border-[#f6e5d7] bg-gradient-to-br from-[var(--color-surface-cream)] to-[var(--color-primary-50)]">{card.icon}</span>
                           <span className="block w-full min-w-0">
                             <span className="block font-black text-[var(--color-text-primary)]">{card.title}</span>
                             <span className="mt-0.5 block text-[11px] leading-5 text-[var(--color-text-secondary)]">{card.desc}</span>
                           </span>
-                        </>
-                      );
-                      if (card.href) {
-                        return (
-                          <Link key={card.id} href={card.href} prefetch={false} className={cardClass}>{cardInner}</Link>
-                        );
-                      }
-                      return (
-                        <button key={card.id} type="button" onClick={() => { setSection(card.id); setQuery(""); }} className={cardClass}>{cardInner}</button>
+                        </button>
                       );
                     })}
                   </div>
