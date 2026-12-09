@@ -16,6 +16,18 @@ const QUOTA_MESSAGE = "المساعد عليه ضغط دلوقتي وحصة ال
 const MAX_QUESTION_CHARS = 800;
 const MAX_ANSWER_TOKENS = 2048;
 const REQUEST_TIMEOUT_MS = 20000;
+// موديل أول احتياطي: freemodel (متوافق مع OpenAI). لو وقع أو خلّص حصته بنروح لـ Gemini زي الأول.
+const FREEMODEL_BASE_URL = process.env.FREEMODEL_BASE_URL ?? "https://freemodel.in/v1";
+const FREEMODEL_MODEL = process.env.FREEMODEL_MODEL ?? "claude-haiku-5.5";
+const FREEMODEL_FALLBACK_MODELS = (process.env.FREEMODEL_FALLBACK_MODELS ?? "grok-4.7")
+  .split(",")
+  .map((m) => m.trim())
+  .filter((m) => m && m !== FREEMODEL_MODEL);
+// التوكنز بتتحسب على خطة freemodel، فبنقص سياق القاعدة اللي بيتبعت له (بأقسام كاملة).
+const FREEMODEL_CONTEXT_CHARS = Number(process.env.FREEMODEL_CONTEXT_CHARS ?? 16000);
+const FREEMODEL_TIMEOUT_MS = 12000;
+// سقف كلي لمرحلة الموديل، عشان لو كل حاجة وقعت الطلب ميتعلّقش.
+const MODEL_BUDGET_MS = 40000;
 
 // التطبيق الثابت بيشتغل من GitHub Pages، فالصفحة بتكلم الـ endpoint ده cross-origin.
 const ALLOWED_ORIGINS = new Set([
@@ -140,6 +152,138 @@ function getLocalRules(kb: string): Promise<FixedRule[]> {
   return localRulesPromise;
 }
 
+// بيانات العملاء ممنوع تخرج من التطبيق: بنشيل الأرقام والإيميلات قبل أي نداء للموديل.
+const PII_PATTERNS: [RegExp, string][] = [
+  [/\+?20\s?1[0125]\d{8}/g, "«رقم»"],
+  [/\b0?1[0125]\d{8}\b/g, "«رقم»"],
+  [/\b\d{14}\b/g, "«رقم قومي»"],
+  [/\b0\d{8,10}\b/g, "«رقم»"],
+  [/[\w.+-]+@[\w-]+\.[\w.]+/g, "«إيميل»"],
+];
+
+function stripPii(text: string): { text: string; hadPii: boolean } {
+  let out = text;
+  let hadPii = false;
+  for (const [pattern, replacement] of PII_PATTERNS) {
+    if (pattern.test(out)) {
+      hadPii = true;
+      out = out.replace(pattern, replacement);
+    }
+    pattern.lastIndex = 0;
+  }
+  return { text: out, hadPii };
+}
+
+// بنقطع سياق القاعدة على حدود الأقسام، عشان ما نقصش جدول في نصه.
+function trimToBudget(text: string, budget: number): string {
+  if (text.length <= budget) return text;
+  const kept: string[] = [];
+  let used = 0;
+  for (const block of text.split("\n\n---\n\n")) {
+    if (used + block.length + 5 > budget) break;
+    kept.push(block);
+    used += block.length + 5;
+  }
+  return kept.length ? kept.join("\n\n---\n\n") : text.slice(0, budget);
+}
+
+async function freemodelAnswer(systemPrompt: string, question: string, deadline: number): Promise<string> {
+  const apiKey = process.env.FREEMODEL_API_KEY;
+  if (!apiKey) return "";
+  for (const model of [FREEMODEL_MODEL, ...FREEMODEL_FALLBACK_MODELS]) {
+    const remaining = deadline - Date.now();
+    if (remaining < 3000) return "";
+    try {
+      const response = await fetch(`${FREEMODEL_BASE_URL}/chat/completions`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey}` },
+        body: JSON.stringify({
+          model,
+          messages: [
+            { role: "system", content: systemPrompt },
+            { role: "user", content: question },
+          ],
+          temperature: 0.2,
+          max_tokens: MAX_ANSWER_TOKENS,
+          stream: false,
+        }),
+        signal: AbortSignal.timeout(Math.min(FREEMODEL_TIMEOUT_MS, remaining)),
+      });
+      if (!response.ok) continue;
+      const data = (await response.json()) as { choices?: { message?: { content?: string } }[] };
+      const answer = (data.choices?.[0]?.message?.content ?? "").trim();
+      if (answer) return answer;
+    } catch {
+      // الموديل ده وقع أو خد وقت: جرّب اللي بعده، وبعدهم Gemini.
+    }
+  }
+  return "";
+}
+
+async function geminiAnswer(
+  systemPrompt: string,
+  question: string,
+  apiKey: string | undefined,
+  deadline: number,
+): Promise<{ answer: string; quota: boolean }> {
+  if (!apiKey) return { answer: "", quota: false };
+  let quota = false;
+  for (const model of [GEMINI_MODEL, ...FALLBACK_MODELS]) {
+    const remaining = deadline - Date.now();
+    if (remaining < 3000) break;
+    let response: Response;
+    try {
+      response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: question }] }],
+            generationConfig: { temperature: 0.2, maxOutputTokens: MAX_ANSWER_TOKENS },
+          }),
+          signal: AbortSignal.timeout(Math.min(REQUEST_TIMEOUT_MS, remaining)),
+        },
+      );
+    } catch {
+      continue;
+    }
+    if (response.status === 429) quota = true;
+    // حصة خلصت أو موديل مش موجود/وقع: جرّب الموديل المجاني اللي بعده.
+    if (!response.ok) {
+      if ([404, 429, 500, 503].includes(response.status)) continue;
+      return { answer: "", quota };
+    }
+    try {
+      const data = (await response.json()) as {
+        candidates?: { content?: { parts?: { text?: string }[] } }[];
+      };
+      const text = (data.candidates?.[0]?.content?.parts ?? [])
+        .map((part) => part.text ?? "")
+        .join("")
+        .trim();
+      if (text) return { answer: text, quota };
+    } catch {
+      // رد مش مفهوم: جرّب اللي بعده.
+    }
+  }
+  return { answer: "", quota };
+}
+
+// آخر حل لما الموديلين يقعوا: أقرب أجزاء من الملفات، متوسمة إنها نصوص خام.
+function closestFilesAnswer(retrievedText: string): string {
+  const body = retrievedText
+    .split("\n\n---\n\n")
+    .slice(1) // أول جزء هو ترويسة القاعدة
+    .map((block) => block.replace(/^(?:\s*-{3,}\s*)+/, "").trim())
+    .filter((block) => block && !block.startsWith("## 0.") && !block.startsWith("## local-rules"))
+    .join("\n\n")
+    .trim();
+  if (!body) return "";
+  return `المساعد مش قادر يوصل للموديل دلوقتي. دي أقرب أجزاء من الملفات للسؤال (نصوص خام من قاعدة المعرفة، راجعها قبل ما ترد على العميل):\n\n${body.slice(0, 1200)}`;
+}
+
 export function OPTIONS(request: NextRequest) {
   return new NextResponse(null, { status: 204, headers: corsHeaders(request.headers.get("origin")) });
 }
@@ -165,8 +309,9 @@ export async function POST(request: NextRequest) {
 
   const userId = (request.headers.get("x-forwarded-for") ?? "unknown").split(",")[0].trim();
   const apiKey = process.env.GEMINI_API_KEY;
-  if (!apiKey) {
-    return fail("المساعد لسه متظبطش على السيرفر (مفتاح Gemini مش متضاف).", 503);
+  const freemodelKey = process.env.FREEMODEL_API_KEY;
+  if (!apiKey && !freemodelKey) {
+    return fail("المساعد لسه متظبطش على السيرفر (مفاتيح الموديل مش مضافة).", 503);
   }
 
   let question = "";
@@ -193,6 +338,7 @@ export async function POST(request: NextRequest) {
   }
 
   let systemPrompt: string;
+  let retrievedText = "";
   try {
     const knowledgeBase = await getKnowledgeBase();
     const direct = directAnswer(knowledgeBase, question) ?? freemaxPriceAnswer(knowledgeBase, question) ?? dslPriceAnswer(knowledgeBase, question);
@@ -211,6 +357,7 @@ export async function POST(request: NextRequest) {
       return fail("بعتّ أسئلة كتير في وقت قصير. استنى دقيقة وجرّب تاني.", 429);
     }
     const retrieved = retrieveRelevantKB(knowledgeBase, question);
+    retrievedText = retrieved.text;
     systemPrompt = SYSTEM_PROMPT_TEMPLATE.replace("__KNOWLEDGE_BASE__", retrieved.text);
     console.log(`assistant retrieval: ${retrieved.totalChars} chars, ${retrieved.matchedRows} rows, sections: ${retrieved.matchedSections.join(" | ")}`);
   } catch {
@@ -218,49 +365,34 @@ export async function POST(request: NextRequest) {
   }
 
   stats.model++;
-  try {
-    let response: Response | null = null;
-    for (const model of [GEMINI_MODEL, ...FALLBACK_MODELS]) {
-      response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json", "x-goog-api-key": apiKey },
-          body: JSON.stringify({
-            systemInstruction: { parts: [{ text: systemPrompt }] },
-            contents: [{ role: "user", parts: [{ text: question }] }],
-            generationConfig: { temperature: 0.2, maxOutputTokens: MAX_ANSWER_TOKENS },
-          }),
-          signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
-        },
-      );
-      // حصة خلصت أو موديل مش موجود/وقع: جرّب الموديل المجاني اللي بعده.
-      if (response.ok || ![404, 429, 500, 503].includes(response.status)) break;
-    }
-    if (!response) return fail("خدمة Gemini فيها مشكلة دلوقتي، جرّب بعد شوية.", 502);
+  // بيانات العملاء ممنوع تخرج من التطبيق: بنشيل الأرقام والإيميلات قبل أي نداء للموديل.
+  const outbound = stripPii(question);
+  if (outbound.hadPii) console.log("assistant: stripped customer identifiers before the model call");
+  const deadline = Date.now() + MODEL_BUDGET_MS;
 
-    if (response.status === 429) {
-      return fail(QUOTA_MESSAGE, 429);
-    }
-    if (response.status === 401 || response.status === 403) {
-      return fail("مفتاح Gemini مش سليم أو اتلغى، راجع إعدادات Vercel.", 502);
-    }
-    if (!response.ok) {
-      return fail("خدمة Gemini فيها مشكلة دلوقتي، جرّب بعد شوية.", 502);
-    }
-
-    const data = (await response.json()) as {
-      candidates?: { content?: { parts?: { text?: string }[] } }[];
-    };
-    const answer = (data.candidates?.[0]?.content?.parts ?? [])
-      .map((part) => part.text ?? "")
-      .join("")
-      .trim();
-
-    if (!answer) return fail("المساعد مرجعش بإجابة، جرّب بصيغة تانية.", 502);
-    cacheSet(cacheKey, answer);
-    return NextResponse.json({ answer }, { headers });
-  } catch {
-    return fail("الاتصال بخدمة Gemini اتقطع، جرّب تاني.", 504);
+  // الترتيب: freemodel الأول (حصته المجانية بتتغطى هنا)، بعدين Gemini، وفي الآخر أقرب حاجة من الملفات.
+  let answer = await freemodelAnswer(trimToBudget(systemPrompt, FREEMODEL_CONTEXT_CHARS), outbound.text, deadline);
+  let source = answer ? "freemodel" : "";
+  let sawQuota = false;
+  if (!answer) {
+    const gemini = await geminiAnswer(systemPrompt, outbound.text, apiKey, deadline);
+    answer = gemini.answer;
+    sawQuota = gemini.quota;
+    if (answer) source = "gemini";
   }
+  if (!answer) {
+    const fallback = closestFilesAnswer(retrievedText);
+    if (fallback) {
+      answer = fallback;
+      source = "local-fallback";
+    }
+  }
+  if (!answer) {
+    return fail(sawQuota ? QUOTA_MESSAGE : "خدمة الموديل فيها مشكلة دلوقتي، جرّب بعد شوية.", sawQuota ? 429 : 502);
+  }
+
+  stats.kinds[`model:${source}`] = (stats.kinds[`model:${source}`] ?? 0) + 1;
+  console.log(`assistant model answer: ${source}`);
+  cacheSet(cacheKey, answer);
+  return NextResponse.json({ answer }, { headers: { ...headers, "x-assistant-source": source } });
 }
