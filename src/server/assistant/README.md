@@ -1,7 +1,10 @@
 # المساعد الذكي (Sales Assistant)
 
-صفحة `/assistant` بتبعت السؤال لـ Route Handler على Vercel، والـ Handler بيكلم
-Gemini (Free Tier) بقاعدة المعرفة كسياق. المفتاح وقاعدة المعرفة على السيرفر فقط.
+صفحة `/assistant` بتبعت السؤال لـ Route Handler على Vercel. السؤال بيتجاوب محليًا
+من قاعدة المعرفة الأول (من غير أي موديل)، ولو مفيش إجابة محلية بيتكلم مع موديل
+بقاعدة المعرفة كسياق. ترتيب الموديلات: freemodel الأول، وبعده Gemini، ولو الاتنين
+وقعوا بيرجع بأقرب أجزاء من الملفات بدل رسالة خطأ. المفاتيح وقاعدة المعرفة على
+السيرفر فقط، وأي رقم تليفون أو رقم قومي أو إيميل في السؤال بيتشال قبل أي نداء للموديل.
 
 ## قاعدة المعرفة خاصة (مش في الريبو ده)
 الريبو ده **public**، فقاعدة المعرفة (`knowledge-base.md`) متخزنة في ريبو **private**
@@ -14,7 +17,11 @@ Gemini (Free Tier) بقاعدة المعرفة كسياق. المفتاح وقا
    - `GEMINI_API_KEY` = مفتاح Gemini (في الخزنة: «Gemini API key (track-your-sales)») — Production (+ Preview للتجربة).
    - `ASSISTANT_KB_URL` = `https://api.github.com/repos/mahmoudkhairyy-cell/track-your-sales-kb/contents/knowledge-base.md`
    - `ASSISTANT_KB_TOKEN` = توكن قراءة فقط للريبو الخاص (في الخزنة: «GitHub PAT (track-your-sales-kb readonly)»، ينتهي 22 فبراير 2027).
+   - `FREEMODEL_API_KEY` = مفتاح freemodel (في الخزنة: «freemodel API key») — Production + Preview + Development.
+   - (اختياري) `FREEMODEL_MODEL` — الافتراضي `claude-haiku-5.5`، و`FREEMODEL_FALLBACK_MODELS` الافتراضي `grok-4.7`.
+   - (اختياري) `FREEMODEL_CONTEXT_CHARS` — قد السياق اللي بيتبعت لـ freemodel (افتراضي 16000 حرف كامل الأقسام) عشان توكنز الخطة.
    - (اختياري) `GEMINI_MODEL` — الافتراضي `gemini-3.5-flash-lite`.
+   - كل إجابة بترجع هيدر `x-assistant-source` (freemodel / gemini / local-fallback)، وعدّادات GET بتفصل كل طبقة.
 2. لو في إعداد Output Directory مظبوط يدويًا على `out` في المشروع، شيله.
 3. بعد الدمج لازم يتعمل Production deployment عشان الـ endpoint ياخد رابط ثابت.
 4. لو رابط الـ Production مختلف عن `https://track-your-sales.vercel.app`، عدّل
