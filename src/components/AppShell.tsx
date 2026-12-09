@@ -3,10 +3,10 @@
 import { Welcome } from "@/components/Welcome";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useLayoutEffect, useState, type FormEvent, type ReactNode } from "react";
 import { readProfile } from "@/lib/local-api";
 import { pushReport, readSyncStatus } from "@/lib/sync";
-import { api } from "@/lib/client";
+import { api, apiNow } from "@/lib/client";
 import { managerApi } from "@/lib/cloud";
 import { APP_DISCLAIMER, APP_NAME, AREA_MANAGERS, BRAND_BY, APP_NAME_AR, BRAND_BY_AR, BRANCHES, OUTSIDE_BRANCHES } from "@/lib/constants";
 import { cairoYearMonth, isValidYearMonth, monthLabelAr, shiftYearMonth } from "@/lib/dates";
@@ -319,7 +319,7 @@ function FirstRunProfile({ onDone }: { onDone: () => void }) {
       <div className="tys-login-layout" dir="rtl">
         <form onSubmit={submit} className="tys-login-card" dir="rtl">
         <div className="tys-login-brandline">
-          <img src="/track-your-sales/logo-full.png" alt="Track Your Sales" />
+          <img src="/track-your-sales/logo-full-v3.png" alt="Track Your Sales" />
           <span>مساحة عملك لمتابعة الأداء</span>
         </div>
         <div className="tys-login-heading">
@@ -424,13 +424,15 @@ function TargetGate({ month }: { month: string }) {
   );
 }
 
+const SPLASH_UNTIL_MS = 600;
+
 function SplashScreen({ name }: { name: string }) {
   return (
     <div
       className="flex min-h-screen flex-col items-center justify-center gap-5 bg-[radial-gradient(ellipse_at_top,_#fff0e2_0%,_#fffaf5_58%,_#fff_100%)] px-6 text-center"
       dir="rtl"
     >
-      <img src="/track-your-sales/logo-full.png" alt="Track Your Sales" className="h-32 w-auto object-contain" />
+      <img src="/track-your-sales/logo-full-v3.png" alt="Track Your Sales" className="h-32 w-auto object-contain" />
       <div className="h-px w-24 bg-gradient-to-r from-transparent via-[#bd4b0a] to-transparent" />
       {name.trim() ? <p className="text-base font-bold text-[#bd4b0a]">أهلاً يا {name.trim().split(" ")[0]}</p> : null}
       <p className="text-xs font-semibold text-[#bd4b0a]/80" dir="ltr">{BRAND_BY_AR}</p>
@@ -486,12 +488,11 @@ export function AppShell({ children }: { children: ReactNode }) {
   const [splash, setSplash] = useState(false);
   const [who, setWho] = useState({ name: "", branch: "" });
 
-  useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) setWho(readProfile());
-    });
-    // بيظهر بس أول ما التطبيق يتفتح في الجلسة، والريفريش مايعيدهوش.
+  // بنقرا الملف الشخصي قبل أول رسم. الشاشة الترحيبية (اللوجو) بتظهر بس أول ما التطبيق يتفتح في الجلسة،
+  // وبتتحسب من بداية الفتح: لو التحميل أخد وقته أصلاً مبنزودش عليه انتظار، عشان اللوجو ماياخدش وقت زيادة.
+  useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- بيانات محلية متزامنة: لازم تتقري قبل أول رسم
+    setWho(readProfile());
     let alreadyShown = false;
     try {
       alreadyShown = sessionStorage.getItem("tys-splash-shown") === "1";
@@ -499,15 +500,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     } catch {
       alreadyShown = true;
     }
-    if (alreadyShown) return () => { cancelled = true; };
-    queueMicrotask(() => {
-      if (!cancelled) setSplash(true);
-    });
-    const timer = setTimeout(() => setSplash(false), 900);
-    return () => {
-      cancelled = true;
-      clearTimeout(timer);
-    };
+    if (alreadyShown) return;
+    const remaining = SPLASH_UNTIL_MS - Math.round(performance.now());
+    if (remaining < 120) return;
+    setSplash(true);
+    const timer = setTimeout(() => setSplash(false), remaining);
+    return () => clearTimeout(timer);
   }, []);
 
   useEffect(() => {
@@ -564,38 +562,57 @@ export function AppShell({ children }: { children: ReactNode }) {
     };
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
+  useLayoutEffect(() => {
     const profile = readProfile();
     if (profile.role === "manager") {
       router.replace("/branch/");
-      return () => { cancelled = true; };
+      return;
     }
     if (!profile.name.trim() || (!profile.areaManager && profile.role !== "area_manager" && profile.branch !== OUTSIDE_BRANCHES) || (profile.role !== "agent" && profile.role !== "team_leader" && profile.role !== "area_manager")) {
-      queueMicrotask(() => {
-        if (!cancelled) setStatus("profile");
-      });
-      return () => { cancelled = true; };
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- بيانات محلية متزامنة: لازم تتقري قبل أول رسم
+      setStatus("profile");
+      return;
     }
-    api<{ settings: { saved: boolean; kpis: { target: number }[] } }>(`/api/months/${month}`)
-      .then((result) => {
-        // الشهر بيبدأ تلقائياً من تارجت الشهر اللي قبله. بس لو مفيش أي تارجت خالص (أول مرة)، بنطلب من الموظف يدخله.
-        const hasTargets = result.settings.kpis.some((kpi) => kpi.target > 0);
-        if (!cancelled) setStatus(result.settings.saved || hasTargets ? "ready" : "target");
-      })
-      .catch(() => {
-        if (!cancelled) setStatus("ready");
-      });
-    return () => {
-      cancelled = true;
-    };
+    try {
+      const result = apiNow<{ settings: { saved: boolean; kpis: { target: number }[] } }>(`/api/months/${month}`);
+      // الشهر بيبدأ تلقائياً من تارجت الشهر اللي قبله. بس لو مفيش أي تارجت خالص (أول مرة)، بنطلب من الموظف يدخله.
+      const hasTargets = result.settings.kpis.some((kpi) => kpi.target > 0);
+      setStatus(result.settings.saved || hasTargets ? "ready" : "target");
+    } catch {
+      setStatus("ready");
+    }
   }, [month, rev, router]);
+
+  // بعد ما الشاشة تظهر وبنكون فاضيين: نسخّن صفحات التابات في الخلفية (والـ service worker يخزّنها)،
+  // عشان أول ضغطة على أي تاب ماتستناش النت.
+  useEffect(() => {
+    if (status !== "ready") return;
+    const nav = navigator as Navigator & { connection?: { saveData?: boolean } };
+    if (nav.connection?.saveData) return;
+    const w = window as unknown as { requestIdleCallback?: (cb: () => void, o?: { timeout: number }) => number; cancelIdleCallback?: (h: number) => void };
+    const run = () => {
+      NAV.forEach((item, i) => {
+        window.setTimeout(() => {
+          try {
+            router.prefetch(item.href);
+          } catch {
+            // لو الـ prefetch مش متاح، الضغط على التاب بيحمّل الصفحة عادي.
+          }
+        }, i * 400);
+      });
+    };
+    const handle = typeof w.requestIdleCallback === "function" ? w.requestIdleCallback(run, { timeout: 6000 }) : window.setTimeout(run, 3000);
+    return () => {
+      if (typeof w.requestIdleCallback === "function" && typeof w.cancelIdleCallback === "function") w.cancelIdleCallback(handle);
+      else window.clearTimeout(handle);
+    };
+  }, [status, router]);
 
   if (splash) {
     return <SplashScreen name={who.name} />;
   }
   if (status === "checking") {
-    return <div className="flex min-h-screen items-center justify-center bg-[#fffaf5] text-3xl"><img src="/track-your-sales/logo-mark.png" alt="" className="h-16 w-16 object-contain" /></div>;
+    return <div className="flex min-h-screen items-center justify-center bg-[#fffaf5] text-3xl"><img src="/track-your-sales/logo-mark-v3.png" alt="" className="h-16 w-16 object-contain" /></div>;
   }
   if (status === "profile") {
     return (
@@ -648,7 +665,7 @@ function AppFrame({ children, blocked, month }: { children: ReactNode; blocked: 
           <div className="mx-auto flex min-h-screen max-w-7xl">
             <aside className="tys-sidebar sticky top-0 hidden h-screen w-[276px] shrink-0 flex-col border-l border-[#f1dfd0] bg-[#fffaf5] p-5 lg:flex">
               <div className="flex items-center gap-3 rounded-[24px] border border-[#f4dfcd] bg-white p-3 shadow-[0_12px_28px_rgba(126,65,24,0.06)]">
-                <img src="/track-your-sales/logo-mark-96.webp" alt="" className="h-12 w-12 shrink-0 object-contain" />
+                <img src="/track-your-sales/logo-mark-96-v3.webp" alt="" className="h-12 w-12 shrink-0 object-contain" />
                 <div className="min-w-0">
                   <p className="truncate text-[15px] font-black text-[#2d2119]" dir="ltr">{APP_NAME_AR}</p>
                   <p className="mt-1 text-[11px] font-bold text-[#b76a3b]">مساحة عملك لمتابعة الأداء</p>
@@ -674,7 +691,7 @@ function AppFrame({ children, blocked, month }: { children: ReactNode; blocked: 
                 <div className="mx-auto flex max-w-6xl items-center justify-between gap-3">
                   <div className="orn-mobile-brand flex min-w-0 items-center gap-3 lg:hidden">
                     <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white shadow-[0_4px_12px_rgba(217,104,18,0.12)] ring-1 ring-[#f2e4d8]">
-                      <img src="/track-your-sales/logo-mark-96.webp" alt="" className="h-9 w-9 object-contain" />
+                      <img src="/track-your-sales/logo-mark-96-v3.webp" alt="" className="h-9 w-9 object-contain" />
                     </span>
                     <div className="min-w-0">
                       <p className="truncate text-[13px] font-black text-white" dir="ltr">{APP_NAME_AR}</p>

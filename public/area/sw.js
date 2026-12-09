@@ -1,4 +1,4 @@
-const CACHE = "tys-area-v2";
+const CACHE = "tys-area-v3";
 const APP_HOME = "/track-your-sales/area/";
 const IMMUTABLE = /\/_next\/static\//;
 
@@ -35,8 +35,9 @@ async function cacheFirst(request) {
 
 // الصفحات والصور والخطوط: النسخة المخزنة تظهر فورًا وتتحدث في الخلفية.
 async function staleWhileRevalidate(request) {
-  const cached = await caches.match(request);
-  const network = fetch(request)
+  const isPage = request.mode === "navigate";
+  const cached = await caches.match(request, isPage ? { ignoreSearch: true } : undefined);
+  const network = fetch(request, isPage ? { cache: "no-cache" } : undefined)
     .then((response) => {
       putInCache(request, response);
       return response;

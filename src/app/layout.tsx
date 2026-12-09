@@ -46,8 +46,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
             وخطوط جوجل القديمة (Mada / Noto Naskh / Cairo) مكانتش بتتحمّل خالص في أي صفحة،
             فشيلناها مع اتصالين خارجيين كانوا بيتفتحوا مع كل فتحة للتطبيق. */}
         <link rel="preload" href={`${APP_BASE_PATH}/fonts/1-cairo-arabic-variable.woff2`} as="font" type="font/woff2" crossOrigin="" />
-        <link rel="icon" href={`${APP_BASE_PATH}/logo-mark.png`} type="image/png" />
-        <link rel="apple-touch-icon" href={`${APP_BASE_PATH}/app-icon-emp-192-v2.png`} />
+        <link rel="icon" href={`${APP_BASE_PATH}/logo-mark-v3.png`} type="image/png" />
+        <link rel="apple-touch-icon" href={`${APP_BASE_PATH}/app-icon-emp-192-v3.png`} />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-title" content="Track Sales" />
         <meta name="mobile-web-app-capable" content="yes" />

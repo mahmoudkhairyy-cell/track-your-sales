@@ -240,7 +240,7 @@ export default function BranchManagerPage() {
   if (!active) return (
     <main className="tys-page tys-page-manager flex min-h-screen items-center justify-center bg-[radial-gradient(ellipse_at_top_left,rgba(255,176,111,.13),transparent_38%),linear-gradient(145deg,#fffaf6_0%,#f8f4ef_55%,#fff8f1_100%)] px-3 py-4 sm:px-5 sm:py-6" dir="rtl">
       <section className="orn-rich-card w-full max-w-md rounded-[32px] border border-[#f1dfd0] bg-white p-7 text-center shadow-[0_18px_50px_rgba(93,54,26,.10)] sm:p-9">
-          <img src="/track-your-sales/logo-full.png" alt="Track Your Sales" className="mx-auto h-24 w-auto object-contain" />
+          <img src="/track-your-sales/logo-full-v3.png" alt="Track Your Sales" className="mx-auto h-24 w-auto object-contain" />
           <div className="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-[#bd4b0a] to-transparent" />
           <p className="mt-4 text-[11px] font-black tracking-[.16em] text-[#bd4b0a]">لوحة الفرع</p>
           <h1 className="mt-1 text-2xl font-black text-[#2d2119]">دخول مدير الفرع</h1>

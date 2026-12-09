@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   title: "TYS تيم ليدر",
   manifest: "/track-your-sales/tl/manifest.webmanifest",
   icons: {
-    icon: "/track-your-sales/logo-mark.png",
-    apple: "/track-your-sales/tl/app-icon-tl-192-v2.png",
+    icon: "/track-your-sales/logo-mark-v3.png",
+    apple: "/track-your-sales/tl/app-icon-tl-192-v3.png",
   },
 };
 

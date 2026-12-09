@@ -19,7 +19,7 @@ export function OrnTopRow({ month, hideLogo }: { month: string; hideLogo?: boole
         <div className="min-w-28 px-2 text-center"><p>{monthLabelAr(month)}</p></div>
       </div>
       {hideLogo ? null : <div className="orn-mobile-brand flex items-center">
-        <span className="flex items-center justify-center bg-white"><img src="/track-your-sales/logo-mark.png" alt="Track Your Sales" /></span>
+        <span className="flex items-center justify-center bg-white"><img src="/track-your-sales/logo-mark-v3.png" alt="Track Your Sales" /></span>
       </div>}
     </div>
   );

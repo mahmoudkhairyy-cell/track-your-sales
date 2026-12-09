@@ -48,8 +48,8 @@ async function fireSystemNotification(title: string, body: string): Promise<bool
     if (registration) {
       await registration.showNotification(title, {
         body,
-        icon: "/track-your-sales/app-icon-192.png",
-        badge: "/track-your-sales/app-icon-192.png",
+        icon: "/track-your-sales/app-icon-emp-192-v3.png",
+        badge: "/track-your-sales/app-icon-emp-192-v3.png",
         tag: "tys-daily-target",
         dir: "rtl",
         lang: "ar",
@@ -60,7 +60,7 @@ async function fireSystemNotification(title: string, body: string): Promise<bool
     // نكمل على الإشعار العادي.
   }
   try {
-    new Notification(title, { body, icon: "/track-your-sales/app-icon-192.png", tag: "tys-daily-target", dir: "rtl", lang: "ar" });
+    new Notification(title, { body, icon: "/track-your-sales/app-icon-emp-192-v3.png", tag: "tys-daily-target", dir: "rtl", lang: "ar" });
     return true;
   } catch {
     return false;

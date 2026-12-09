@@ -1,12 +1,12 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useLayoutEffect, useState } from "react";
 import { KPI_CATALOG, type KpiKey, unitEn } from "@/lib/constants";
 import { cairoISODate, cairoYearMonth, monthLabelAr } from "@/lib/dates";
 import { haptic } from "@/lib/prefs";
 import { Bounce } from "@/components/motion";
 import { Banner, SaveButton, inputClass, useToast } from "@/components/ui";
-import { ApiError, api } from "@/lib/client";
+import { ApiError, api, apiNow } from "@/lib/client";
 import { useMonth } from "@/components/AppShell";
 import { KpiIcon } from "@/components/KpiIcon";
 import { formatQty } from "@/lib/calculations";
@@ -67,18 +67,13 @@ export default function LogPage() {
     return () => window.removeEventListener("tys-data-changed", bump);
   }, []);
 
-  useEffect(() => {
-    let cancelled = false;
-    api<DashData>(`/api/dashboard?month=${month}`)
-      .then((result) => {
-        if (!cancelled) setDash(result);
-      })
-      .catch(() => {
-        if (!cancelled) setDash(null);
-      });
-    return () => {
-      cancelled = true;
-    };
+  useLayoutEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- بيانات محلية متزامنة: لازم تتقري قبل أول رسم
+      setDash(apiNow<DashData>(`/api/dashboard?month=${month}`));
+    } catch {
+      setDash(null);
+    }
   }, [month, refreshTick]);
 
   // الكواليتي: بنند متعلم كل شهر. بيتحفظ فوراً مع إعدادات الشهر.
@@ -87,22 +82,17 @@ export default function LogPage() {
   const [qualityBusy, setQualityBusy] = useState(false);
   // الكواليتي ماتتحفظش غير بعد ما التارجت الشهري يتحفظ أول مرة.
   const [monthSaved, setMonthSaved] = useState(false);
-  useEffect(() => {
-    let cancelled = false;
-    api<Record<string, unknown> & { quality: Quality }>(`/api/months/${month}`)
-      .then((result) => {
-        if (cancelled) return;
-        const { quality: q, ...rest } = result.settings as unknown as Record<string, unknown> & { quality: Quality };
-        setSettingsFull(rest);
-        setMonthSaved(Boolean((result.settings as unknown as { saved?: boolean }).saved));
-        setQuality(q ?? { checks: {} });
-      })
-      .catch(() => {
-        if (!cancelled) setQuality(null);
-      });
-    return () => {
-      cancelled = true;
-    };
+  useLayoutEffect(() => {
+    try {
+      const result = apiNow<Record<string, unknown> & { quality: Quality }>(`/api/months/${month}`);
+      const { quality: q, ...rest } = result.settings as unknown as Record<string, unknown> & { quality: Quality };
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- بيانات محلية متزامنة: لازم تتقري قبل أول رسم
+      setSettingsFull(rest);
+      setMonthSaved(Boolean((result.settings as unknown as { saved?: boolean }).saved));
+      setQuality(q ?? { checks: {} });
+    } catch {
+      setQuality(null);
+    }
   }, [month, refreshTick]);
 
   async function toggleQuality(key: QualityKey) {

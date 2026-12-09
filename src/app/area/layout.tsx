@@ -7,8 +7,8 @@ export const metadata: Metadata = {
   title: "TYS مدير منطقة",
   manifest: "/track-your-sales/area/manifest.webmanifest",
   icons: {
-    icon: "/track-your-sales/logo-mark.png",
-    apple: "/track-your-sales/app-icon-area-192-v2.png",
+    icon: "/track-your-sales/logo-mark-v3.png",
+    apple: "/track-your-sales/app-icon-area-192-v3.png",
   },
 };
 

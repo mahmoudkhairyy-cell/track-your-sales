@@ -1,11 +1,11 @@
 "use client";
 
 import { ThemeSwitch } from "@/components/ThemeSwitch";
-import { FormEvent, useCallback, useEffect, useState } from "react";
+import { FormEvent, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { LockSettings } from "@/components/LockSettings";
 import { Banner, EmptyState, Field, Modal, PageSkeleton, PrimaryButton, SecondaryButton, inputClass, useToast } from "@/components/ui";
-import { ApiError, api, downloadJson } from "@/lib/client";
+import { ApiError, api, apiNow, downloadJson } from "@/lib/client";
 import { cairoISODate, formatDateAr, formatTimeCairo, monthLabelAr } from "@/lib/dates";
 import { formatQty } from "@/lib/calculations";
 import { parseBackup, type BackupFile } from "@/lib/backup";
@@ -71,13 +71,13 @@ export default function MorePage() {
   const [restoreOpen, setRestoreOpen] = useState(false);
   const [replaceReady, setReplaceReady] = useState(false);
 
-  const load = useCallback(async () => {
+  const load = useCallback(() => {
     setLoading(true);
     setError("");
     try {
-      const [entryData, dash] = await Promise.all([
-        api<{ entries: EntryRow[] }>(`/api/entries?month=${month}`),
-        api<{
+      const [entryData, dash] = [
+        apiNow<{ entries: EntryRow[] }>(`/api/entries?month=${month}`),
+        apiNow<{
           profile: { name: string; branch: string; role: string; areaManager?: string };
           todaySummary: TodayItem[];
           overall: number;
@@ -85,7 +85,7 @@ export default function MorePage() {
           fullCommission: number;
           kpis: { kpiKey: string; nameEn: string; achieved: number; target: number; percent: number; contribution: number }[];
         }>(`/api/dashboard?month=${month}`),
-      ]);
+      ];
       setEntries(entryData.entries);
       setTodaySummary(dash.todaySummary);
       setReportData({ overall: dash.overall, estimatedCommission: dash.estimatedCommission, fullCommission: dash.fullCommission, kpis: dash.kpis });
@@ -100,8 +100,9 @@ export default function MorePage() {
     }
   }, [month]);
 
-  useEffect(() => {
-    queueMicrotask(() => { void load(); });
+  useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- بيانات محلية متزامنة: لازم تتقري قبل أول رسم
+    load();
   }, [load]);
 
   function openEdit(entry: EntryRow) {
@@ -326,7 +327,7 @@ export default function MorePage() {
             <h1 className="mt-1 text-xl font-black tracking-tight text-[var(--color-text-primary)]">كل أدواتك في مكان واحد</h1>
             <p className="mt-1 text-xs text-[var(--color-text-secondary)]">إدارة سجلاتك وبياناتك ومراجعة أدائك</p>
           </div>
-          <img src="/track-your-sales/logo-mark.png" alt="Track Your Sales" className="h-14 w-14 object-contain" />
+          <img src="/track-your-sales/logo-mark-v3.png" alt="Track Your Sales" className="h-14 w-14 object-contain" />
         </div>
         <p className="relative mt-3 text-[11px] leading-6 text-[var(--color-text-secondary)]">أداة مستقلة وغير رسمية لمتابعة الأداء، وليست تطبيقًا رسميًا تابعًا لشركة Orange.</p>
         {reportData ? (

@@ -16,7 +16,7 @@ export default function RootPage() {
     >
       <section className="orn-rich-card w-full max-w-sm rounded-[30px] border border-orange-100 bg-white/90 p-7 text-center shadow-[0_24px_70px_rgba(157,65,10,0.12)] backdrop-blur">
         <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-[26px] border border-[#f6e2d1] bg-gradient-to-br from-white to-[#fff0e2] p-2 shadow-[0_12px_28px_rgba(189,75,10,0.10)]">
-          <img src="/track-your-sales/logo-mark.png" alt="شعار Track Your Sales" className="h-full w-full object-contain" />
+          <img src="/track-your-sales/logo-mark-v3.png" alt="شعار Track Your Sales" className="h-full w-full object-contain" />
         </div>
         <p className="mt-5 text-xs font-extrabold tracking-[0.18em] text-[#c45a16]">TRACK YOUR SALES</p>
         <h1 className="mt-2 text-xl font-black text-[#25201c]">تراك يور سيلز</h1>

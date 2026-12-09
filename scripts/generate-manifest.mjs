@@ -8,7 +8,7 @@ const cfg = JSON.parse(readFileSync(new URL("../roles.config.json", import.meta.
 
 for (const [roleName, role] of Object.entries(cfg.roles)) {
   const bp = role.basePath;
-  const icon192 = `${role.iconPrefix}-192-v2.png`;
+  const icon192 = `${role.iconPrefix}-192-v3.png`;
   const manifest = {
     name: role.appName,
     short_name: role.shortName,
@@ -23,8 +23,8 @@ for (const [roleName, role] of Object.entries(cfg.roles)) {
     dir: "rtl",
     icons: [
       { src: `${bp}/${icon192}`, sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: `${bp}/${role.iconPrefix}-512-v2.png`, sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: `${bp}/${role.iconPrefix}-maskable-512-v2.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: `${bp}/${role.iconPrefix}-512-v3.png`, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: `${bp}/${role.iconPrefix}-maskable-512-v3.png`, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     id: role.manifestId,
     categories: ["business", "productivity"],

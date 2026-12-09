@@ -445,7 +445,7 @@ export default function ManagerPreviewPage() {
         <div className="mx-auto max-w-md">
           <section className="orn-rich-card mt-10 rounded-[28px] border border-[var(--color-border)] bg-white p-6 shadow-sm">
             <div className="mb-6 text-center">
-              <img src="/track-your-sales/logo-mark.png" alt="" className="mx-auto h-12 w-12 object-contain" />
+              <img src="/track-your-sales/logo-mark-v3.png" alt="" className="mx-auto h-12 w-12 object-contain" />
               <p className="mt-3 text-[11px] font-black tracking-[.16em] text-[var(--color-primary-700)]" dir="ltr">MANAGEMENT</p>
               <h1 className="mt-1 text-2xl font-black">Manager sign-in</h1>
               <p className="mt-2 text-xs leading-6 text-[var(--color-text-secondary)]">Enter your password to view team reports.</p>
@@ -464,7 +464,7 @@ export default function ManagerPreviewPage() {
           {mobileMenuOpen ? <button type="button" aria-label="Close menu" onClick={() => setMobileMenuOpen(false)} className="fixed inset-0 z-40 bg-[var(--color-text-primary)]/30 backdrop-blur-[2px] lg:hidden" /> : null}
           <aside className={"fixed inset-y-0 right-0 z-50 flex w-[min(82vw,300px)] flex-col border-l border-white/70 bg-white/90 p-4 shadow-2xl backdrop-blur-2xl transition-transform duration-200 lg:sticky lg:top-5 lg:z-auto lg:h-[calc(100vh-2.5rem)] lg:w-[248px] lg:shrink-0 lg:translate-x-0 lg:rounded-[28px] lg:border lg:shadow-[0_14px_42px_rgba(93,54,26,.08)] " + (mobileMenuOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0")}>
             <div className="flex items-center gap-3 border-b border-[#f1e8e0] px-1 pb-5">
-              <img src="/track-your-sales/logo-mark.png" alt="" className="h-10 w-10 object-contain" />
+              <img src="/track-your-sales/logo-mark-v3.png" alt="" className="h-10 w-10 object-contain" />
               <div className="min-w-0"><p className="text-[11px] font-black tracking-[.14em] text-[var(--color-primary-700)]" dir="ltr">TRACK YOUR SALES</p><h2 className="mt-1 truncate text-sm font-black">Dashboard</h2></div>
               <button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="Close menu" className="mr-auto rounded-lg p-2 text-[#6f5d4d] lg:hidden">✕</button>
             </div>

@@ -132,3 +132,9 @@ html body .tys-mobile-nav-primary:active:after { animation: tysPlusRing 420ms ea
   100% { transform: rotate(0); }
 }
 @media (prefers-reduced-motion: reduce) { .tys-bell-ring { animation: none; } }
+
+/* NavMagnify: كان بـ spring من مكتبة motion؛ دلوقتي transition بنفس الأرقام (هوفر 1.12 ورفع 2px، لمس 0.9) */
+.tys-nav-magnify{transition:transform 180ms cubic-bezier(.23,1,.32,1)}
+@media (hover:hover){.tys-nav-magnify:hover{transform:translateY(-2px) scale(1.12)}}
+.tys-nav-magnify:active{transform:scale(.9)}
+@media (prefers-reduced-motion:reduce){.tys-nav-magnify{transition:none}.tys-nav-magnify:hover,.tys-nav-magnify:active{transform:none}}

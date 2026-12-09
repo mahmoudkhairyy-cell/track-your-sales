@@ -1,13 +1,13 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useState } from "react";
 import { useToast } from "@/components/ui";
 import { ErrorState } from "@/components/ui/ErrorState";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { haptic } from "@/lib/prefs";
 import { HomeSkeleton } from "@/components/Skeleton";
-import { ApiError, api } from "@/lib/client";
+import { ApiError, apiNow } from "@/lib/client";
 import { formatMoney, formatPercent, formatQty } from "@/lib/calculations";
 import { useMonth } from "@/components/AppShell";
 import { KpiIcon } from "@/components/KpiIcon";
@@ -84,24 +84,18 @@ export default function HomePage() {
     error: "",
   });
 
-  useEffect(() => {
-    let cancelled = false;
-    api<Dashboard>(`/api/dashboard?month=${month}`)
-      .then((result) => {
-        if (!cancelled) setState({ month, data: result, error: "" });
-      })
-      .catch((err) => {
-        if (!cancelled) {
-          setState({
-            month,
-            data: null,
-            error: err instanceof ApiError || err instanceof Error ? err.message : "ماقدرناش نحمّل البيانات. اتأكد من النت وحاول تاني.",
-          });
-        }
+  // البيانات محلية (localStorage) فبنقراها قبل أول رسم بعد التحميل: الشاشة تظهر بالأرقام مباشرة بدل هيكل تحميل لحظة.
+  useLayoutEffect(() => {
+    try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- بيانات محلية متزامنة: لازم تتقري قبل أول رسم
+      setState({ month, data: apiNow<Dashboard>(`/api/dashboard?month=${month}`), error: "" });
+    } catch (err) {
+      setState({
+        month,
+        data: null,
+        error: err instanceof ApiError || err instanceof Error ? err.message : "ماقدرناش نحمّل البيانات. اتأكد من النت وحاول تاني.",
       });
-    return () => {
-      cancelled = true;
-    };
+    }
   }, [month]);
 
   const loading = state.month !== month;

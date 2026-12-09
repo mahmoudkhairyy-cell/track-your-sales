@@ -79,7 +79,7 @@ export function AppLock() {
   return (
     <div role="dialog" aria-modal="true" aria-label="التطبيق مقفول" className="fixed inset-0 z-[100] flex flex-col items-center justify-center gap-6 bg-[#fffaf5] px-6 text-center" dir="rtl">
       <div className="flex flex-col items-center gap-2">
-        <img src="/track-your-sales/logo-mark.png" alt="" className="h-14 w-14 object-contain" />
+        <img src="/track-your-sales/logo-mark-v3.png" alt="" className="h-14 w-14 object-contain" />
         <h1 className="text-lg font-black text-[#2d2119]">التطبيق مقفول</h1>
         <p className="text-xs font-semibold text-[#927b69]">اكتب الرقم السري</p>
       </div>

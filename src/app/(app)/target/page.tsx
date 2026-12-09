@@ -1,11 +1,11 @@
 "use client";
 
-import { FormEvent, useEffect, useState } from "react";
+import { FormEvent, useEffect, useLayoutEffect, useState } from "react";
 import Link from "next/link";
 import { KPI_CATALOG, kpiEmoji, unitEn } from "@/lib/constants";
 import { sumWeights } from "@/lib/calculations";
 import { Banner, Field, PageSkeleton, SaveButton, inputClass, useToast } from "@/components/ui";
-import { ApiError, api } from "@/lib/client";
+import { ApiError, api, apiNow } from "@/lib/client";
 import { readProfile } from "@/lib/local-api";
 import type { WorkingDays } from "@/lib/types";
 import type { KpiKey } from "@/lib/constants";
@@ -69,47 +69,35 @@ export default function TargetPage() {
     }, 0);
     return () => clearTimeout(id);
   }, []);
-  useEffect(() => {
-    let cancelled = false;
-    queueMicrotask(() => {
-      if (!cancelled) {
-        setLoading(true);
-        setError("");
-      }
-    });
-    api<{ settings: { saved: boolean; fullCommission: number; workingDays: WorkingDays; kpis: KpiForm[]; holidays: Holiday[]; leaveCount?: number; quality: Quality } }>(
-      `/api/months/${month}`,
-    )
-      .then((result) => {
-        if (cancelled) return;
-        setSaved(result.settings.saved);
-        setFullCommission(result.settings.fullCommission);
-        setWorkingDays(result.settings.workingDays);
-        setKpis(result.settings.kpis);
-        setHolidays(result.settings.holidays);
-        const loadedLeave = result.settings.saved ? Math.max(result.settings.leaveCount ?? 0, result.settings.holidays.length) : null;
-        setLeaveCount(loadedLeave);
-        setQuality(result.settings.quality ?? ZERO_QUALITY_FORM);
-        setBaseline(
-          settingsSnapshot({
-            fullCommission: result.settings.fullCommission,
-            workingDays: result.settings.workingDays,
-            kpis: result.settings.kpis,
-            holidays: result.settings.holidays,
-            leaveCount: loadedLeave,
-            quality: result.settings.quality ?? ZERO_QUALITY_FORM,
-          }),
-        );
-      })
-      .catch((err) => {
-        if (!cancelled) setError(err instanceof ApiError || err instanceof Error ? err.message : "ماقدرناش نحمّل الإعدادات. اتأكد من النت وحاول تاني.");
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
+  useLayoutEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- بيانات محلية متزامنة: لازم تتقري قبل أول رسم
+    setError("");
+    try {
+      const result = apiNow<{ settings: { saved: boolean; fullCommission: number; workingDays: WorkingDays; kpis: KpiForm[]; holidays: Holiday[]; leaveCount?: number; quality: Quality } }>(
+        `/api/months/${month}`,
+      );
+      setSaved(result.settings.saved);
+      setFullCommission(result.settings.fullCommission);
+      setWorkingDays(result.settings.workingDays);
+      setKpis(result.settings.kpis);
+      setHolidays(result.settings.holidays);
+      const loadedLeave = result.settings.saved ? Math.max(result.settings.leaveCount ?? 0, result.settings.holidays.length) : null;
+      setLeaveCount(loadedLeave);
+      setQuality(result.settings.quality ?? ZERO_QUALITY_FORM);
+      setBaseline(
+        settingsSnapshot({
+          fullCommission: result.settings.fullCommission,
+          workingDays: result.settings.workingDays,
+          kpis: result.settings.kpis,
+          holidays: result.settings.holidays,
+          leaveCount: loadedLeave,
+          quality: result.settings.quality ?? ZERO_QUALITY_FORM,
+        }),
+      );
+    } catch (err) {
+      setError(err instanceof ApiError || err instanceof Error ? err.message : "ماقدرناش نحمّل الإعدادات. اتأكد من النت وحاول تاني.");
+    }
+    setLoading(false);
   }, [month]);
 
   const weightSum = sumWeights(kpis);

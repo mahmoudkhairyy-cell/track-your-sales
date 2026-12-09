@@ -630,14 +630,14 @@ export default function ManagerPage() {
       {authChecking ? (
         <div className="mx-auto flex min-h-[70vh] max-w-md items-center justify-center">
           <section className="orn-rich-card rounded-2xl border border-[var(--color-border)] bg-white px-7 py-6 text-center shadow-sm">
-            <img src="/track-your-sales/logo-mark.png" alt="" className="mx-auto h-10 w-10 object-contain" />
+            <img src="/track-your-sales/logo-mark-v3.png" alt="" className="mx-auto h-10 w-10 object-contain" />
             <p className="mt-3 text-sm font-bold text-[var(--color-text-secondary)]">جاري تجهيز لوحة المتابعة...</p>
           </section>
         </div>
       ) : rows === null ? (
         <div className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-md items-center justify-center sm:min-h-[calc(100vh-3rem)]" dir="rtl">
           <section className="orn-rich-card w-full rounded-[32px] border border-[var(--color-border)] bg-white p-7 text-center shadow-[0_18px_50px_rgba(93,54,26,.10)] sm:p-9">
-            <img src="/track-your-sales/logo-full.png" alt="Track Your Sales" className="mx-auto h-24 w-auto object-contain" />
+            <img src="/track-your-sales/logo-full-v3.png" alt="Track Your Sales" className="mx-auto h-24 w-auto object-contain" />
             <div className="mx-auto mt-4 h-px w-24 bg-gradient-to-r from-transparent via-[#bd4b0a] to-transparent" />
             <p className="mt-4 text-[11px] font-black tracking-[.16em] text-[var(--color-primary-700)]">لوحة المتابعة</p>
             <h1 className="mt-1 text-2xl font-black">دخول مدير المنطقة</h1>
@@ -660,7 +660,7 @@ export default function ManagerPage() {
           {mobileMenuOpen ? <button type="button" aria-label="إغلاق القائمة" onClick={() => setMobileMenuOpen(false)} className="fixed inset-0 z-40 bg-[var(--color-text-primary)]/30 backdrop-blur-[2px] lg:hidden" /> : null}
           <aside className={"fixed inset-y-0 right-0 z-50 flex w-[min(82vw,300px)] flex-col border-l border-white/70 bg-white/90 p-4 shadow-2xl backdrop-blur-2xl transition-transform duration-200 lg:sticky lg:top-5 lg:z-auto lg:h-[calc(100vh-2.5rem)] lg:w-[248px] lg:shrink-0 lg:translate-x-0 lg:rounded-[28px] lg:border lg:shadow-[0_14px_42px_rgba(93,54,26,.08)] " + (mobileMenuOpen ? "translate-x-0" : "translate-x-full lg:translate-x-0")}>
             <div className="flex items-center gap-3 border-b border-[#f1e8e0] px-1 pb-5">
-              <img src="/track-your-sales/logo-mark.png" alt="" className="h-10 w-10 object-contain" />
+              <img src="/track-your-sales/logo-mark-v3.png" alt="" className="h-10 w-10 object-contain" />
               <div className="min-w-0"><p className="text-[11px] font-black text-[var(--color-primary-700)]" dir="ltr">TRACK YOUR SALES</p><h2 className="mt-1 truncate text-sm font-black">لوحة المتابعة</h2></div>
               <button type="button" onClick={() => setMobileMenuOpen(false)} aria-label="إغلاق القائمة" className="mr-auto rounded-lg p-2 text-[#6f5d4d] lg:hidden">✕</button>
             </div>
@@ -704,7 +704,7 @@ export default function ManagerPage() {
               <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <div className="flex min-w-0 items-center gap-2.5">
                   <button type="button" onClick={() => setMobileMenuOpen(true)} aria-label="فتح القائمة" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--color-primary-50)] text-xl text-[var(--color-primary-700)] lg:hidden">☰</button>
-                  <img src="/track-your-sales/logo-mark.png" alt="Track Your Sales" className="h-9 w-9 shrink-0 object-contain" />
+                  <img src="/track-your-sales/logo-mark-v3.png" alt="Track Your Sales" className="h-9 w-9 shrink-0 object-contain" />
                   <div className="min-w-0 flex-1">
                     <p className="whitespace-nowrap text-[11px] font-black text-[var(--color-primary-700)]" dir="ltr">TRACK YOUR SALES</p>
                     <p className="mt-0.5 text-[11px] leading-4 font-semibold text-[var(--color-text-secondary)]" dir="ltr">Developed by Mahmoud Khairy</p>

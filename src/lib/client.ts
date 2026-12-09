@@ -44,6 +44,18 @@ export async function api<T>(url: string, options?: RequestInit): Promise<ApiRes
   return data as ApiResult<T>;
 }
 
+/**
+ * نفس api() لمسارات /api/ المحلية، بس متزامنة: البيانات في localStorage فمفيش حاجة تستناها.
+ * بتتستخدم جوه useLayoutEffect عشان الشاشة تترسم بالبيانات من أول مرة من غير هيكل تحميل بينهم.
+ */
+export function apiNow<T>(url: string, options?: { method?: string; body?: unknown }): ApiResult<T> {
+  const result = runLocalApi(url, options?.method ?? "GET", options?.body);
+  if (!result.ok) {
+    throw new ApiError(result.message, result.status);
+  }
+  return result.data as ApiResult<T>;
+}
+
 export function downloadJson(filename: string, value: unknown) {
   const blob = new Blob([JSON.stringify(value, null, 2)], { type: "application/json" });
   const url = URL.createObjectURL(blob);
