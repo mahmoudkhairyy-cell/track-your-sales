@@ -273,7 +273,7 @@ const DSL_SPEEDS = ["30", "70", "100", "200", "500"];
 function dslAnswer(kb: string, q: string): string | null {
   if (!/(dsl|adsl|دي ?اس ?ال|نت ارضي|نت منزلي|انترنت ارضي|انترنت منزلي|الانترنت المنزلي)/.test(q)) return null;
   if (/(راوتر|router|موديل|wincash|وين كاش)/.test(q)) return null;
-  if (/(الغاء|الغي|يلغي|انهاء|فسخ|غرامه|رسوم|جديد|تعاقد|تغيير|نقل|ريلوكيشن|مش شغال|بايظ|مشكله|بطيء|بطيئ|واقف|فصل|مقطوع|شكوي|شكوى|اعتراض|ترقيه|ترقي|نقاط|نقطه|خصم|قسيمه|بونص)/.test(q)) return null;
+  if (/(الغاء|الغي|يلغي|انهاء|فسخ|غرامه|رسوم|جديد|تعاقد|تغيير|نقل|ريلوكيشن|مش شغال|بايظ|مشكله|بطيء|بطيئ|واقف|فصل|مقطوع|شكوي|شكوى|اعتراض|ترقيه|ترقي|نقاط|نقطه|خصم|قسيمه|بونص|وزن|اوزان|نسبه|مؤشر|kpi|تارجت|target)/.test(q)) return null;
   if (!/(بكام|بكم|سعر|اسعار|price|اشتراك|تكلفه|قيمه|(^| )كام( |$))/.test(q)) return null;
   const { tables } = parseKB(kb);
   const t = tables.find((x) => /^Home DSL /.test(x.rows[0]?.[0] ?? "") && x.header[1]?.includes("السرعة"));
@@ -296,6 +296,28 @@ function dslAnswer(kb: string, q: string): string | null {
   for (const r of list) out.push(`- ${r[0]} — ${r[1]} — ${r[2]} — ${r[3]}`);
   out.push(t.section);
   return out.join("\n");
+}
+
+// منتجات أسعارها مش موجودة في القاعدة (زي GO وSuper Max وHome Wireless): بدل ما السؤال يروح للموديل
+// وريحه يخمّن، بنقول بصراحة إن السعر مش في الملفات. لو القاعدة بقى فيها جدول أسعار للمنتج، الدالة بترجع null
+// والسؤال يكمل طريقه العادي، فالإجابة دي بتتشال لوحدها أول ما شيتات الأسعار توصل.
+const NO_PRICE_PRODUCTS: [RegExp, string][] = [
+  [/(^| )(go|جى ?او|جي ?او)( |$)/, "GO"],
+  [/(super ?max|سوبر ?ماكس)/, "Super Max"],
+  [/(home ?wireless|هوم ?وايرلس|وايرلس منزلي)/, "Home Wireless"],
+];
+
+function missingPriceAnswer(kb: string, q: string): string | null {
+  const hit = NO_PRICE_PRODUCTS.find(([re]) => re.test(q));
+  if (!hit) return null;
+  if (!/(بكام|بكم|سعر|اسعار|price|(^| )كام( |$)|اشتراك)/.test(q)) return null;
+  const { tables, lines } = parseKB(kb);
+  const hasPrices = tables.some((t) => t.header.some((h) => /سعر/.test(h)) && t.rows.some((r) => hit[0].test(r.join(" "))));
+  if (hasPrices) return null;
+  // الملحوظة نفسها هي الحارس: لو اتشالت (يعني الأسعار وصلت) الدالة بترجع null والسؤال يكمل طريقه
+  const note = lines.find((l) => l.text.includes("لسه مستنيين شيتات"));
+  if (!note) return null;
+  return `مش لاقي أسعار ${hit[1]} في الملفات (لسه مستنيين شيتات الأسعار).`;
 }
 
 function blockAnswer(kb: string, q: string): string | null {
@@ -415,6 +437,8 @@ function kpiWeightAnswer(kb: string, q: string): string | null {
   if (!/(وزن|نسبه|اوزان|بكام)/.test(q) || !/(kpi|مؤشر|اوزان|الموظف|المدير|الجوده|quality|نقاط|points|منتجيه|productivity|محافظ|adsl|home|kyc|انترنت|منزلي|(^| )gas?( |$))/i.test(q)) return null;
   // سؤال سعر باقة DSL محددة (فيه رقم الباقة) مش سؤال عن وزن مؤشر — بيترد عليه من جدول أسعار DSL.
   if (/dsl\s*\d{3,4}/.test(q)) return null;
+  // سؤال سعر/اشتراك عن باقة أو منتج مش سؤال أوزان، حتى لو فيه كلمة زي «منزلي» أو «home»
+  if (/(بكام|بكم|سعر|اسعار|price)/.test(q) && /(باقه|باقات|go|wireless|super|premier|فري ?ماكس|dsl|adsl)/.test(q)) return null;
   const { tables } = parseKB(kb);
   const t = tables.find((x) => x.header[0] === "المؤشر" && x.header[1] === "الموظف");
   if (!t) return null;
@@ -743,9 +767,10 @@ export function localAnswer(kb: string, question: string, fixed: Fixed[] = []): 
     ["taqseet", taqseetAnswer],
     ["special", specialAnswer],
     ["kpi-weight", kpiWeightAnswer],
+    ["no-price", missingPriceAnswer],
   ];
   for (const [kind, fn] of steps) {
-    if (PROBLEM.test(q) && ["freemax", "premier", "tahweesha", "router", "dsl", "taqseet", "special", "kpi-weight", "block"].includes(kind)) continue;
+    if (PROBLEM.test(q) && ["freemax", "premier", "tahweesha", "router", "dsl", "taqseet", "special", "kpi-weight", "block", "no-price"].includes(kind)) continue;
     const a = fn(kb, q);
     if (a) return { answer: a, kind };
   }
