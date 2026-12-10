@@ -360,8 +360,12 @@ export async function POST(request: NextRequest) {
     retrievedText = retrieved.text;
     systemPrompt = SYSTEM_PROMPT_TEMPLATE.replace("__KNOWLEDGE_BASE__", retrieved.text);
     console.log(`assistant retrieval: ${retrieved.totalChars} chars, ${retrieved.matchedRows} rows, sections: ${retrieved.matchedSections.join(" | ")}`);
-  } catch {
-    return fail("قاعدة المعلومات مش متظبطة على السيرفر لسه (ASSISTANT_KB_URL ناقص أو مش شغال).", 503);
+  } catch (error) {
+    // السبب الفني (kb_not_configured / kb_fetch_401 ...) بيتسجل في اللوج للسيرفر بس.
+    // الموظف قدام العميل مش المفروض يشوف اسم متغير بيئة، فبيشوف رسالة بسيطة يقولها.
+    const reason = error instanceof Error ? error.message : "unknown";
+    console.log(`assistant kb error: ${reason}`);
+    return fail("المساعد بيحدّث بياناته دلوقتي. جرّب تاني بعد دقيقة.", 503);
   }
 
   stats.model++;
