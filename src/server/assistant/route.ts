@@ -84,6 +84,7 @@ __KNOWLEDGE_BASE__`;
 
 // قاعدة المعرفة مش متخزنة في الريبو (الريبو public). بتتقرأ وقت التشغيل من رابط خاص
 // (ASSISTANT_KB_URL) مع توكن اختياري (ASSISTANT_KB_TOKEN)، وبتتخزن في الذاكرة بعد أول قراءة.
+// التوكن ده بيتم تجديده من إعدادات GitHub، وبيلزمه نشر جديد عشان السيرفر يشوف القيمة الجديدة.
 let knowledgeBasePromise: Promise<string> | null = null;
 let knowledgeBaseLoadedAt = 0;
 // تحديثات قاعدة المعرفة تظهر خلال 5 دقايق من غير إعادة نشر.
