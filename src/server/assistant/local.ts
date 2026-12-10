@@ -226,7 +226,7 @@ function tahweeshaAnswer(kb: string, q: string): string | null {
     const line = parseKB(kb).lines.find((l) => l.text.includes("صلاحية التحويشة"));
     return line ? clean(line.text).replace(/^-\s*/, "") + "\n" + line.section : null;
   }
-  if (!/كاش ?باك|cash ?back|بكام|يساوي|بتساوي|بتجيب|=|(^| )kam( |$)/.test(q)) return null;
+  if (!/كاش ?باك|cash ?back|بكام|يساوي|بتساوي|بتجيب|بتطلع|بتعمل|بتدي|=|(^| )kam( |$)/.test(q)) return null;
   const qn = q.replace(/ta7weesha|ta7wesha/g, "tahweesha");
   const n = (qn.match(/\d[\d,]*/g) ?? []).map((x) => x.replace(/,/g, ""));
   for (const v of n) {
@@ -360,7 +360,13 @@ function taqseetAnswer(kb: string, q: string): string | null {
     const l = ln("عملاء PREMIER وOgold");
     return l ? "عملاء PREMIER وOgold: " + clean(l.text).split(":").slice(1).join(":").trim() + "\n" + l.section : null;
   }
-  if (/فوايد|فوائد|بدون/.test(q)) {
+  // سؤال عام عن حد التقسيط من غير مستوى محدد: صف التقسيط في جدول مقارنة PREMIER.
+  if (/حد|لحد|اقصي|كام/.test(q) && !/بريمير|premier|ogold|eagle|ايجل|لمين|لمن|ليه|ازاي|امتي/.test(q)) {
+    const t = parseKB(kb).tables.find((x) => x.rows.some((r) => /التقسيط/.test(r[0])));
+    const row = t?.rows.find((r) => /التقسيط/.test(r[0]));
+    if (t && row) return [`حد التقسيط (Orange Taqseet): ${clean(row[1])}`, src(t)].join("\n");
+  }
+  if (/بنك|بنوك|شركاء|partner|فوايد|فوائد|بدون/.test(q)) {
     const l = ln("شركاء التقسيط بدون فوائد");
     return l ? clean(l.text).replace(/^-\s*/, "") + "\n" + l.section : null;
   }
@@ -741,6 +747,8 @@ export function localAnswer(kb: string, question: string, fixed: Fixed[] = []): 
   if (!q) return null;
   const rawHasPhone = /\b01\d{9}\b|\b\d{14}\b/.test(question.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)));
   if (rawHasPhone) return null; // الموديل بيتعامل مع تنبيه البيانات الشخصية
+  // سؤال رأي أو تقييم مش سؤال معلومات: يروح للموديل، لأن الجدول مش رد على «رايك إيه».
+  if (/رايك|شايف|حاسس|في نظرك|من وجهه نظرك|تقييمك|تستاهل|يستاهل|يستحق|عاجبك|بيعجب|احسن من|افضل من/.test(q)) return null;
   if (OUT_OF_SCOPE.test(q) && !/اورنج|اورنج|اورنج|orange|خط|باقه|كاش|dsl|كود|sr|تارجت|target|حافز|مبيعات|عموله/.test(q)) {
     return { answer: "ده خارج نطاق المساعد", kind: "scope" };
   }
