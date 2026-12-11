@@ -503,8 +503,8 @@ const OUT_OF_SCOPE =
   /(فودافون|vodafone|اتصالات|etisalat|(^| )we( |$)|المصري للاتصالات|اكتب لي|اكتبلي|ترجم|قصيده|شعر|نكته|طقس|ماتش|كوره|اخبار|اسعار الدولار|الذهب|برمج|python|javascript)/;
 
 function codeLookup(kb: string, q: string): string | null {
-  const m = q.match(/^(?:ايه |what is )?(?:هو |هي )?(?:كود |code )?(?:sr|اس ار)?\s*(\d{4,5})(?: ده| دا| ايه| ده ايه| دا ايه| بيعمل ايه| يعني ايه| بيستخدم في ايه| معناه ايه)*$/);
-  if (!m || !/(كود|code|sr|اس ار)/.test(q)) return null;
+  const m = q.match(/^(?:ايه |what is )?(?:هو |هي )?(?:(?:ال)?كود |code |kood |kod )?(?:sr|اس ار)?\s*(\d{4,5})(?: ده| دا| ايه| ده ايه| دا ايه| بيعمل ايه| يعني ايه| بيستخدم في ايه| معناه ايه| ya3ni eh| ya3ny eh| bta3 eh| bt3 eh| ya3ni| betek| bta3)*$/);
+  if (!m || !/((?:ال)?كود|كوده|كودها|code|kood|kod|sr|اس ار)/.test(q)) return null;
   const code = m[1];
   const { tables } = parseKB(kb);
   for (const tb of tables) {
@@ -533,7 +533,7 @@ function codeLookup(kb: string, q: string): string | null {
 // بحث عن كود SR من وصف الطلب (قسم 16 من القاعدة): بنطابق كلمات السؤال مع عمود «المنطقة» في جداول الأكواد.
 // شرط الثقة (مهم جدًا): كل كلمات المنطقة لازم تكون موجودة في السؤال (من غير الكلمات العامة)، والمنطقة
 // الأكثر تحديدًا لازم تكون لكود واحد بس. لو أكتر من كود بنفس الدرجة أو المنطقة مش محددة = null والموديل يجاوب.
-const SR_INTENT = /(^| )(كود|اكواد|code|sr|اس ار)( |$)/;
+const SR_INTENT = /(^| )((?:ال)?كود|كوده|كودها|كودي|اكواد|code|kood|kod|sr|اس ار)( |$)/;
 const SR_STOP = new Set([
   "to","for","the","of","in","and","or","a","an","by","with","from","on","at","is","are","be","any","not",
   "customer","cs","asking","asked","case","used","use","when","want","wants","his","her","their","it","this",
@@ -550,9 +550,9 @@ const SR_TERMS: [RegExp, string[]][] = [
   [/دولي|دوليه/, ["international"]],
   [/مكالمات|مكالمه|اتصال|دقايق|دقائق/, ["call"]],
   [/رسايل|رسائل/, ["sms"]],
-  [/داتا|انترنت/, ["data"]],
+  [/داتا|انترنت|(^| )النت( |$)/, ["data"]],
   [/تجديد/, ["renewal"]],
-  [/تغيير|تحويل/, ["change"]],
+  [/تغيير|تحويل|احول|أحول|هحول|يحول|حول/, ["change"]],
   [/ايقاف|بلوك|حظر/, ["block", "suspend"]],
   [/فك|رفع/, ["release"]],
   [/الغاء|فسخ|انهاء/, ["cancel", "termination"]],
