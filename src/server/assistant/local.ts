@@ -164,7 +164,7 @@ const PREMIER_ATTRS: [RegExp, string[]][] = [
   [/اميال|مصر للطيران|egyptair/, ["أميال مصر للطيران"]],
   [/youtube|يوتيوب/, ["YouTube Premium"]],
   [/amazon|prime|سبوتيفاي|spotify|امازون/, ["Amazon Prime + Spotify"]],
-  [/(^| )tod( |$)/, ["TOD"]],
+  [/(^| )tod( |$)|(^| )تود( |$)/, ["TOD"]],
   [/تقسيط|taqseet/, ["التقسيط (Orange Taqseet)"]],
   [/gourmet|جورميه/, ["Gourmet Food Stores"]],
   [/وايرلس|wireless|home/, ["Postpaid Home Wireless"]],
@@ -193,6 +193,8 @@ function premierAnswer(kb: string, q: string): string | null {
     }
   }
   // مقارنة لازم تطلع بمستويين على الأقل، غير كده الموديل يجاوب (منع إجابة ناقصة)
+  // «بريمير بلس ولا الترا» من غير طلب مقارنة صريح = سؤال رأي، يروح للموديل.
+  if (/ ولا /.test(q) && !/الفرق|قارن|مقارنه|(^| )vs( |$)|بين/.test(q)) return null;
   if (/الفرق|قارن|مقارنه|(^| )vs( |$)| ولا /.test(q) && tiersFound.length < 2) return null;
   const tiers = tiersFound.length ? tiersFound : [];
   // «بريمير» لوحدها من غير مستوى ولا خاصية = سؤال عام، نسيبه للموديل
