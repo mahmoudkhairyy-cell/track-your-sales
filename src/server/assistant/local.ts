@@ -226,7 +226,7 @@ function premierAnswer(kb: string, q: string): string | null {
 }
 
 function tahweeshaAnswer(kb: string, q: string): string | null {
-  if (!/تحويشه|تحويشا|تحويش|tahweesha|ta7weesha|tahwesha|ta7wesha/.test(q)) return null;
+  if (!/تحويشه|تحويشا|تحويش|tahweesha|ta7weesha|tahwesha|ta7wesha|كاش ?باك|cash ?back/.test(q)) return null;
   const { tables } = parseKB(kb);
   const t = tables.find((x) => x.header[0] === "تحويشة" && x.header[1] === "كاش باك");
   if (!t) return null;
@@ -234,7 +234,9 @@ function tahweeshaAnswer(kb: string, q: string): string | null {
     const line = parseKB(kb).lines.find((l) => l.text.includes("صلاحية التحويشة"));
     return line ? clean(line.text).replace(/^-\s*/, "") + "\n" + line.section : null;
   }
-  if (!/كاش ?باك|cash ?back|بكام|يساوي|بتساوي|بتجيب|بتطلع|بتعمل|بتدي|=|(^| )kam( |$)/.test(q)) return null;
+  // مبلغ الكاش باك بيتحسب على التحويشة بس؛ «الكارت كاش باك 1500» مش تحويشة.
+  if (!/تحويشه|تحويشا|تحويش|tahweesha|ta7weesha|tahwesha|ta7wesha/.test(q)) return null;
+  if (!/كاش ?باك|cash ?back|بكام|كام|يساوي|بتساوي|بتجيب|بتطلع|بتعمل|بتدي|=|(^| )kam( |$)/.test(q)) return null;
   const qn = q.replace(/ta7weesha|ta7wesha/g, "tahweesha");
   const n = (qn.match(/\d[\d,]*/g) ?? []).map((x) => x.replace(/,/g, ""));
   for (const v of n) {
@@ -279,7 +281,7 @@ function routerAnswer(kb: string, q: string): string | null {
 const DSL_SPEEDS = ["30", "70", "100", "200", "500"];
 
 function dslAnswer(kb: string, q: string): string | null {
-  if (!/(dsl|adsl|دي ?اس ?ال|نت ارضي|نت منزلي|انترنت ارضي|انترنت منزلي|الانترنت المنزلي)/.test(q)) return null;
+  if (!/(dsl|adsl|دي ?اس ?ال|نت ارضي|نت منزلي|انترنت ارضي|انترنت منزلي|الانترنت المنزلي|الانترنت الارضي|النت الارضي|النت المنزلي)/.test(q)) return null;
   if (/(راوتر|router|موديل|wincash|وين كاش)/.test(q)) return null;
   if (/(الغاء|الغي|يلغي|انهاء|فسخ|غرامه|رسوم|جديد|تعاقد|تغيير|نقل|ريلوكيشن|مش شغال|بايظ|مشكله|بطيء|بطيئ|واقف|فصل|مقطوع|شكوي|شكوى|اعتراض|ترقيه|ترقي|نقاط|نقطه|خصم|قسيمه|بونص|وزن|اوزان|نسبه|مؤشر|kpi|تارجت|target)/.test(q)) return null;
   if (!/(بكام|بكم|سعر|اسعار|price|اشتراك|تكلفه|قيمه|(^| )كام( |$))/.test(q)) return null;
