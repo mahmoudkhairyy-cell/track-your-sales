@@ -452,7 +452,7 @@ function factRuleAnswer(kb: string, q: string): string | null {
 
 // KPI: وزن مؤشر للموظف/المدير من جدول الأوزان
 function kpiWeightAnswer(kb: string, q: string): string | null {
-  if (!/(وزن|نسبه|اوزان|بكام|كام)/.test(q) || !/(kpi|مؤشر|اوزان|الموظف|المدير|الجوده|quality|نقاط|points|منتجيه|productivity|محافظ|adsl|home|kyc|انترنت|منزلي|(^| )gas?( |$))/i.test(q)) return null;
+  if (!/(وزن|نسبه|اوزان|بكام|كام)/.test(q) || !/(kpi|مؤشر|اوزان|الموظف|المدير|الجوده|quality|نقاط|points|منتجيه|انتاجيه|الانتاجيه|productivity|محافظ|adsl|home|kyc|انترنت|منزلي|(^| )gas?( |$))/i.test(q)) return null;
   // سؤال سعر باقة DSL محددة (فيه رقم الباقة) مش سؤال عن وزن مؤشر — بيترد عليه من جدول أسعار DSL.
   if (/dsl\s*\d{3,4}/.test(q)) return null;
   // سؤال سعر/اشتراك عن باقة أو منتج مش سؤال أوزان، حتى لو فيه كلمة زي «منزلي» أو «home»
@@ -471,7 +471,7 @@ function kpiWeightAnswer(kb: string, q: string): string | null {
     [/(الجوده|quality|kyc)/, /KYC/],
     [/(^| )gas?( |$)|الخطوط|خطوط/, /GAs/],
     [/(نقاط|points)/, /النقاط/],
-    [/(منتجيه|productivity)/, /الإنتاجية/],
+    [/(منتجيه|انتاجيه|productivity)/, /الإنتاجية/],
     [/(محافظ|wallet)/, /محافظ أورنچ كاش/],
     [/(adsl|home|منزلي|انترنت)/, /الإنترنت المنزلي/],
     [/(product mix|بريمير)/, /Product Mix/],
@@ -709,8 +709,8 @@ const MATRIX_RULES: { all: RegExp[]; anchor: string; not?: RegExp }[] = [
   {
     all: [
       /(شكوي|شكوى|شكاوي|بيشتكي|يشتكي|اشتكي|شاكي|شاكى|بيشكي|بتشكي)/,
-      /(داتا|انترنت|gprs|(^| )النت( |$))/,
-      /(مش شغال|مش بيفتح|بطيء|بطيئه|واقف|فاصل|مقطوع|مش بيدخل)/,
+      /(داتا|انترنت|gprs|(^| )النت( |$)|مواقع|موقع|website)/,
+      /(مش شغال|مش بيفتح|بطيء|بطيئه|واقف|فاصل|مقطوع|مش بيدخل|مش قادر يفتح)/,
     ],
     anchor: "30403 Cannot Access Website",
     not: /(البيت|المنزل|راوتر|router|واي ?فاي|wifi|dsl|adsl|نت ارضي|انترنت ارضي|هوم|home)/,
